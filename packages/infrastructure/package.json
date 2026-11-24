@@ -1,0 +1,22 @@
+{
+  "name": "@merid/infrastructure",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@merid/config": "workspace:*"
+  },
+  "dependencies": {
+    "@merid/application": "workspace:*",
+    "@merid/domain": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,22 @@
+# Local only (documentation, brainstorming, Claude config)
+/docs/
+/brainstorming/
+/.claude/
+/CLAUDE.md
+
+# Dependencies and builds
+node_modules/
+.next/
+.turbo/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS and editors
+.DS_Store
+Thumbs.db
