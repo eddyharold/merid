@@ -2,6 +2,7 @@ import {
   CollectObservations,
   ComputeStats,
   DetectNews,
+  ExportSnapshot,
   IngestObservations,
   PublishRun,
   RejectRun,
@@ -19,6 +20,7 @@ import {
   toRunId,
 } from "@merid/domain";
 import type { IndicatorStat } from "@merid/domain";
+import type { Database } from "@merid/infrastructure";
 import {
   ApiReferenceDataSource,
   Data360IndicatorCatalog,
@@ -30,6 +32,7 @@ import {
   DrizzleObservationRepository,
   DrizzleRunRepository,
   DrizzleStatsRepository,
+  FileSnapshotWriter,
   MledozeBordersSource,
   WorldBankV2CountrySource,
   createConsoleLogger,
@@ -37,6 +40,8 @@ import {
   readDatabaseUrl,
   runMigrations,
 } from "@merid/infrastructure";
+
+const SNAPSHOT_DIRECTORY = process.env.SNAPSHOT_DIR ?? "apps/web/public/data";
 
 const clock: Clock = { now: () => new Date() };
 const logger = createConsoleLogger();
@@ -185,11 +190,40 @@ async function runWeeklyUpdate(): Promise<number> {
     });
 
     const runId = await update.execute(activeIndicators());
+    await createSnapshotExport(db, SNAPSHOT_DIRECTORY).execute(runId, activeIndicators());
 
     console.info(`Run ${runId} is staged. Review it, then: pipeline publish --run ${runId}`);
 
     return 0;
   });
+}
+
+function createSnapshotExport(db: Database, outputDirectory: string): ExportSnapshot {
+  return new ExportSnapshot({
+    runs: new DrizzleRunRepository(db),
+    areas: new DrizzleAreaRepository(db),
+    observations: new DrizzleObservationRepository(db),
+    stats: new DrizzleStatsRepository(db),
+    news: new DrizzleNewsRepository(db),
+    writer: new FileSnapshotWriter(outputDirectory),
+    clock,
+    logger,
+  });
+}
+
+async function runExport(flag: string | undefined, value: string | undefined): Promise<number> {
+  if (flag !== "--run" || !value) {
+    console.error("Usage: pipeline export --run <runId>");
+
+    return 2;
+  }
+
+  const files = await withDatabase(({ db }) =>
+    createSnapshotExport(db, SNAPSHOT_DIRECTORY).execute(toRunId(value), activeIndicators()),
+  );
+  console.info(`${files} file(s) written to ${SNAPSHOT_DIRECTORY}`);
+
+  return 0;
 }
 
 async function runNews(flag: string | undefined, value: string | undefined): Promise<number> {
@@ -247,12 +281,13 @@ async function main(argv: ReadonlyArray<string>): Promise<number> {
   if (command === "migrate") return runMigrate();
   if (command === "run") return runWeeklyUpdate();
   if (command === "news") return runNews(rest[0], rest[1]);
+  if (command === "export") return runExport(rest[0], rest[1]);
   if (command === "publish" || command === "reject") {
     return runTransition(command, rest[0], rest[1]);
   }
 
   console.error(
-    "Usage: pipeline <check-indicators | collect [id] | stats <ISO3> [id] | migrate | run | news --run <id> | publish --run <id> | reject --run <id>>",
+    "Usage: pipeline <check-indicators | collect [id] | stats <ISO3> [id] | migrate | run | news --run <id> | export --run <id> | publish --run <id> | reject --run <id>>",
   );
 
   return 2;

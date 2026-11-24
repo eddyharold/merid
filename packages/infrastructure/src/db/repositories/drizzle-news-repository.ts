@@ -1,7 +1,7 @@
 import type { NewsRepository } from "@merid/application";
 import { toAreaCode } from "@merid/domain";
 import type { IndicatorId, NewsItem, RunId } from "@merid/domain";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 
 import type { Database } from "../client";
 import { newsItems } from "../schema";
@@ -48,6 +48,22 @@ export class DrizzleNewsRepository implements NewsRepository {
 
   async findByRun(runId: RunId): Promise<NewsItem[]> {
     const rows = await this.db.select().from(newsItems).where(eq(newsItems.runId, runId));
+
+    return rows.map(toNewsItem);
+  }
+
+  async findFeed(runId: RunId, limit: number): Promise<NewsItem[]> {
+    const rows = await this.db
+      .select()
+      .from(newsItems)
+      .where(
+        or(
+          eq(newsItems.status, "published"),
+          and(eq(newsItems.status, "staged"), eq(newsItems.runId, runId)),
+        ),
+      )
+      .orderBy(desc(newsItems.createdAt), desc(newsItems.score), newsItems.id)
+      .limit(limit);
 
     return rows.map(toNewsItem);
   }

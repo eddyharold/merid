@@ -1,6 +1,6 @@
 import type { SimilarAreas, StatsRepository } from "@merid/application";
 import { toAreaCode } from "@merid/domain";
-import type { ChangeKind, IndicatorId, IndicatorStat, RunId } from "@merid/domain";
+import type { AreaCode, ChangeKind, IndicatorId, IndicatorStat, RunId } from "@merid/domain";
 import { eq } from "drizzle-orm";
 
 import type { Database } from "../client";
@@ -45,6 +45,23 @@ export class DrizzleStatsRepository implements StatsRepository {
     const rows = await this.db.select().from(indicatorStats).where(eq(indicatorStats.runId, runId));
 
     return rows.map(toStat);
+  }
+
+  async findSimilarAreas(runId: RunId): Promise<SimilarAreas> {
+    const rows = await this.db
+      .select()
+      .from(similarAreas)
+      .where(eq(similarAreas.runId, runId))
+      .orderBy(similarAreas.areaCode, similarAreas.position);
+    const grouped = new Map<AreaCode, AreaCode[]>();
+
+    for (const row of rows) {
+      const codes = grouped.get(toAreaCode(row.areaCode)) ?? [];
+      codes.push(toAreaCode(row.similarCode));
+      grouped.set(toAreaCode(row.areaCode), codes);
+    }
+
+    return grouped;
   }
 }
 

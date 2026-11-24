@@ -15,4 +15,5 @@ export { DrizzleObservationRepository } from "./db/repositories/drizzle-observat
 export { DrizzleRunRepository } from "./db/repositories/drizzle-run-repository";
 export { DrizzleStatsRepository } from "./db/repositories/drizzle-stats-repository";
 export { readDatabaseUrl } from "./config/env";
+export { FileSnapshotWriter } from "./snapshot/file-snapshot-writer";
 export { DrizzleNewsRepository } from "./db/repositories/drizzle-news-repository";

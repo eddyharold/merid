@@ -268,6 +268,63 @@ describe.skipIf(!databaseUrl)("Dépôts Drizzle (Postgres)", () => {
       await repository.save(runId, [stat], new Map([[code("AAA"), [code("BBB")]]]));
 
       expect(await repository.findByRun(runId)).toEqual([stat]);
+      expect(await repository.findSimilarAreas(runId)).toEqual(
+        new Map([[code("AAA"), [code("BBB")]]]),
+      );
+    });
+  });
+
+  describe("Lectures pour l'instantané", () => {
+    it("ne relit que les observations à partir d'une année", async () => {
+      const runs = new DrizzleRunRepository(connection.db);
+      const repository = new DrizzleObservationRepository(connection.db);
+      const runId = await runs.start();
+      const makeObservation = (year: number, value: number) => ({
+        indicatorId: lifeExpectancy.id,
+        areaCode: code("AAA"),
+        year,
+        value,
+        status: null,
+      });
+      await repository.upsertMany(runId, lifeExpectancy.id, [
+        makeObservation(2000, 50),
+        makeObservation(2010, 55),
+        makeObservation(2020, 60),
+      ]);
+
+      const recent = await repository.findSince(2010);
+
+      expect(recent.map((observation) => observation.year).toSorted()).toEqual([2010, 2020]);
+    });
+
+    it("compose le fil avec les actualités publiées et celles du run courant seulement", async () => {
+      const runs = new DrizzleRunRepository(connection.db);
+      const repository = new DrizzleNewsRepository(connection.db);
+      const makeNews = (id: string, createdAt: string): NewsItem => ({
+        id,
+        type: "record",
+        areaCode: code("AAA"),
+        regionCode: undefined,
+        indicatorId: lifeExpectancy.id,
+        year: 2024,
+        score: 0.5,
+        params: { value: 1 },
+        createdAt: new Date(createdAt),
+      });
+      const published = await runs.start();
+      await repository.saveMany(published, [makeNews("published-news", "2026-11-17T00:00:00Z")]);
+      await runs.markStaged(published, { rowsFetched: 0, rowsChanged: 0, warnings: [] });
+      await runs.publish(published, new Date("2026-11-17T03:00:00Z"));
+      const abandoned = await runs.start();
+      await repository.saveMany(abandoned, [makeNews("abandoned-news", "2026-11-20T00:00:00Z")]);
+      const current = await runs.start();
+      await repository.saveMany(current, [makeNews("current-news", "2026-11-24T00:00:00Z")]);
+
+      const feed = await repository.findFeed(current, 10);
+      const limited = await repository.findFeed(current, 1);
+
+      expect(feed.map((item) => item.id)).toEqual(["current-news", "published-news"]);
+      expect(limited.map((item) => item.id)).toEqual(["current-news"]);
     });
   });
 });

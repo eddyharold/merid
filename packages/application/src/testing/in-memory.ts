@@ -144,6 +144,26 @@ export class InMemoryIndicatorRepository implements IndicatorRepository {
 export class InMemoryObservationRepository implements ObservationRepository {
   private readonly values = new Map<string, number>();
 
+  findSince(year: number): Promise<Observation[]> {
+    const observations = [...this.values].flatMap(([key, value]) => {
+      const [indicatorId, areaCode, period] = key.split(":");
+      const observationYear = Number(period);
+      if (!indicatorId || !areaCode || observationYear < year) return [];
+
+      return [
+        {
+          indicatorId: indicatorId as IndicatorId,
+          areaCode: toAreaCode(areaCode),
+          year: observationYear,
+          value,
+          status: null,
+        },
+      ];
+    });
+
+    return Promise.resolve(observations);
+  }
+
   upsertMany(
     _runId: RunId,
     indicatorId: IndicatorId,
@@ -191,6 +211,10 @@ export class InMemoryStatsRepository implements StatsRepository {
   findByRun(runId: RunId): Promise<IndicatorStat[]> {
     return Promise.resolve(this.saved.get(runId) ?? []);
   }
+
+  findSimilarAreas(): Promise<SimilarAreas> {
+    return Promise.resolve(this.savedSimilarAreas);
+  }
 }
 
 export class InMemoryNewsRepository implements NewsRepository {
@@ -212,6 +236,16 @@ export class InMemoryNewsRepository implements NewsRepository {
     const items = [...this.items.values()].filter((entry) => entry.runId === runId);
 
     return Promise.resolve(items.map((entry) => entry.item));
+  }
+
+  findFeed(runId: RunId, limit: number): Promise<NewsItem[]> {
+    const feed = [...this.items.values()]
+      .filter((entry) => entry.isPublished || entry.runId === runId)
+      .map((entry) => entry.item)
+      .toSorted((left, right) => right.createdAt.getTime() - left.createdAt.getTime())
+      .slice(0, limit);
+
+    return Promise.resolve(feed);
   }
 
   markPublished(id: string): void {

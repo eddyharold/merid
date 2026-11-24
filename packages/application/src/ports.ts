@@ -77,6 +77,7 @@ export interface ObservationRepository {
     indicatorId: IndicatorId,
     observations: ReadonlyArray<Observation>,
   ): Promise<UpsertReport>;
+  findSince(year: number): Promise<Observation[]>;
 }
 
 export interface StatsRepository {
@@ -86,6 +87,7 @@ export interface StatsRepository {
     similarAreas: SimilarAreas,
   ): Promise<void>;
   findByRun(runId: RunId): Promise<IndicatorStat[]>;
+  findSimilarAreas(runId: RunId): Promise<SimilarAreas>;
 }
 
 export interface Clock {
@@ -102,4 +104,5 @@ export interface NewsRepository {
   existingIds(ids: ReadonlyArray<string>): Promise<ReadonlySet<string>>;
   saveMany(runId: RunId, items: ReadonlyArray<NewsItem>): Promise<void>;
   findByRun(runId: RunId): Promise<NewsItem[]>;
+  findFeed(runId: RunId, limit: number): Promise<NewsItem[]>;
 }

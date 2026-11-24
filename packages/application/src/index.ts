@@ -32,6 +32,25 @@ export { ComputeStats } from "./use-cases/compute-stats";
 export type { ComputedStats } from "./use-cases/compute-stats";
 export { DetectNews } from "./use-cases/detect-news";
 export type { DetectNewsInput } from "./use-cases/detect-news";
+export { ExportSnapshot } from "./use-cases/export-snapshot";
+export type { ExportSnapshotDependencies } from "./use-cases/export-snapshot";
+export { SNAPSHOT_SCHEMA_VERSION } from "./snapshot/types";
+export type {
+  AreasFile,
+  CountryFile,
+  CountryIndicatorEntry,
+  IndicatorFile,
+  IndicatorRankingEntry,
+  MetaFile,
+  NewsIndexFile,
+  SnapshotArea,
+  SnapshotFile,
+  SnapshotIndicator,
+  SnapshotNewsItem,
+  SnapshotWriter,
+} from "./snapshot/types";
+export { buildSnapshot, toFileName } from "./snapshot/build-snapshot";
+export type { SnapshotInput } from "./snapshot/build-snapshot";
 export { SyncReferenceData } from "./use-cases/sync-reference-data";
 export { IngestObservations } from "./use-cases/ingest-observations";
 export type { IngestReport } from "./use-cases/ingest-observations";

@@ -1,6 +1,7 @@
 import type { ObservationRepository, UpsertReport } from "@merid/application";
+import { toAreaCode } from "@merid/domain";
 import type { IndicatorId, Observation, Revision, RunId } from "@merid/domain";
-import { eq, sql } from "drizzle-orm";
+import { eq, gte, sql } from "drizzle-orm";
 
 import type { Database } from "../client";
 import { observationRevisions, observations } from "../schema";
@@ -62,6 +63,25 @@ export class DrizzleObservationRepository implements ObservationRepository {
 
       return { inserted: toWrite.length - revisions.length, revisions };
     });
+  }
+
+  async findSince(year: number): Promise<Observation[]> {
+    const rows = await this.db
+      .select({
+        indicatorId: observations.indicatorId,
+        areaCode: observations.areaCode,
+        year: observations.year,
+        value: observations.value,
+        status: observations.obsStatus,
+      })
+      .from(observations)
+      .where(gte(observations.year, year));
+
+    return rows.map((row) => ({
+      ...row,
+      indicatorId: row.indicatorId as IndicatorId,
+      areaCode: toAreaCode(row.areaCode),
+    }));
   }
 }
 
