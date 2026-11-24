@@ -6,6 +6,7 @@ export type {
   IndicatorCatalog,
   IndicatorRepository,
   Logger,
+  NewsRepository,
   ObservationRepository,
   ObservationSource,
   ReferenceData,
@@ -29,6 +30,8 @@ export { CollectObservations } from "./use-cases/collect-observations";
 export type { IndicatorCollection } from "./use-cases/collect-observations";
 export { ComputeStats } from "./use-cases/compute-stats";
 export type { ComputedStats } from "./use-cases/compute-stats";
+export { DetectNews } from "./use-cases/detect-news";
+export type { DetectNewsInput } from "./use-cases/detect-news";
 export { SyncReferenceData } from "./use-cases/sync-reference-data";
 export { IngestObservations } from "./use-cases/ingest-observations";
 export type { IngestReport } from "./use-cases/ingest-observations";

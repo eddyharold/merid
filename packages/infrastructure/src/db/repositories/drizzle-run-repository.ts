@@ -3,7 +3,7 @@ import type { RunId, RunSummary } from "@merid/domain";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 
 import type { Database } from "../client";
-import { ingestionRuns } from "../schema";
+import { ingestionRuns, newsItems } from "../schema";
 
 export class DrizzleRunRepository implements RunRepository {
   constructor(private readonly db: Database) {}
@@ -68,6 +68,10 @@ export class DrizzleRunRepository implements RunRepository {
         .update(ingestionRuns)
         .set({ status: "published", publishedAt })
         .where(eq(ingestionRuns.id, runId));
+      await transaction
+        .update(newsItems)
+        .set({ status: "published", publishedAt })
+        .where(and(eq(newsItems.runId, runId), eq(newsItems.status, "staged")));
     });
   }
 

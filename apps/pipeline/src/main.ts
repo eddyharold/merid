@@ -1,6 +1,7 @@
 import {
   CollectObservations,
   ComputeStats,
+  DetectNews,
   IngestObservations,
   PublishRun,
   RejectRun,
@@ -11,6 +12,7 @@ import {
 } from "@merid/application";
 import type { Clock } from "@merid/application";
 import {
+  DEFAULT_DETECTORS,
   GDP_PER_CAPITA_INDICATOR_ID,
   INDICATORS,
   POPULATION_INDICATOR_ID,
@@ -24,6 +26,7 @@ import {
   DatabaseReferenceDataSource,
   DrizzleAreaRepository,
   DrizzleIndicatorRepository,
+  DrizzleNewsRepository,
   DrizzleObservationRepository,
   DrizzleRunRepository,
   DrizzleStatsRepository,
@@ -152,6 +155,7 @@ async function runWeeklyUpdate(): Promise<number> {
   return withDatabase(async ({ db }) => {
     const areas = new DrizzleAreaRepository(db);
     const databaseReference = new DatabaseReferenceDataSource(areas);
+    const stats = new DrizzleStatsRepository(db);
     const update = new RunWeeklyUpdate({
       runs: new DrizzleRunRepository(db),
       syncReference: new SyncReferenceData(
@@ -168,7 +172,15 @@ async function runWeeklyUpdate(): Promise<number> {
       ),
       validate: new ValidateRun(),
       computeStats: new ComputeStats(databaseReference, clock, logger),
-      stats: new DrizzleStatsRepository(db),
+      stats,
+      detectNews: new DetectNews(
+        stats,
+        new DrizzleNewsRepository(db),
+        databaseReference,
+        DEFAULT_DETECTORS,
+        clock,
+        logger,
+      ),
       logger,
     });
 
@@ -178,6 +190,29 @@ async function runWeeklyUpdate(): Promise<number> {
 
     return 0;
   });
+}
+
+async function runNews(flag: string | undefined, value: string | undefined): Promise<number> {
+  if (flag !== "--run" || !value) {
+    console.error("Usage: pipeline news --run <runId>");
+
+    return 2;
+  }
+
+  const items = await withDatabase(({ db }) =>
+    new DrizzleNewsRepository(db).findByRun(toRunId(value)),
+  );
+  for (const item of [...items].sort((left, right) => right.score - left.score)) {
+    const area = (item.areaCode ?? "WLD").padEnd(4);
+    const params = JSON.stringify(item.params);
+
+    console.info(
+      `${item.score.toFixed(2)} ${item.type.padEnd(18)} ${area} ${item.indicatorId.padEnd(22)} ${item.year} ${params}`,
+    );
+  }
+  console.info(`${items.length} news item(s)`);
+
+  return 0;
 }
 
 async function runTransition(
@@ -211,12 +246,13 @@ async function main(argv: ReadonlyArray<string>): Promise<number> {
   if (command === "stats") return runStats(rest[0], rest[1]);
   if (command === "migrate") return runMigrate();
   if (command === "run") return runWeeklyUpdate();
+  if (command === "news") return runNews(rest[0], rest[1]);
   if (command === "publish" || command === "reject") {
     return runTransition(command, rest[0], rest[1]);
   }
 
   console.error(
-    "Usage: pipeline <check-indicators | collect [id] | stats <ISO3> [id] | migrate | run | publish --run <id> | reject --run <id>>",
+    "Usage: pipeline <check-indicators | collect [id] | stats <ISO3> [id] | migrate | run | news --run <id> | publish --run <id> | reject --run <id>>",
   );
 
   return 2;

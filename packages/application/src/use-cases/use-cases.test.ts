@@ -1,4 +1,4 @@
-import { INDICATORS } from "@merid/domain";
+import { DEFAULT_DETECTORS, INDICATORS } from "@merid/domain";
 import type { Indicator, RawObservation, RunId } from "@merid/domain";
 import { describe, expect, it } from "vitest";
 
@@ -11,6 +11,7 @@ import type { IndicatorCatalog, ObservationSource, ReferenceData } from "../port
 import {
   InMemoryAreaRepository,
   InMemoryIndicatorRepository,
+  InMemoryNewsRepository,
   InMemoryObservationRepository,
   InMemoryReferenceData,
   InMemoryRunRepository,
@@ -20,6 +21,7 @@ import {
   silentLogger,
 } from "../testing/in-memory";
 import { CollectObservations } from "./collect-observations";
+import { DetectNews } from "./detect-news";
 import type { IndicatorCollection } from "./collect-observations";
 import { ComputeStats } from "./compute-stats";
 import { IngestObservations } from "./ingest-observations";
@@ -266,6 +268,7 @@ describe("RunWeeklyUpdate", () => {
     const runs = new InMemoryRunRepository();
     const stats = new InMemoryStatsRepository();
     const areas = new InMemoryAreaRepository();
+    const news = new InMemoryNewsRepository();
     const clock = fixedClock();
     const update = new RunWeeklyUpdate({
       runs,
@@ -284,10 +287,18 @@ describe("RunWeeklyUpdate", () => {
       validate: new ValidateRun(),
       computeStats: new ComputeStats(referenceSource, clock, silentLogger),
       stats,
+      detectNews: new DetectNews(
+        stats,
+        news,
+        referenceSource,
+        DEFAULT_DETECTORS,
+        clock,
+        silentLogger,
+      ),
       logger: silentLogger,
     });
 
-    return { update, runs, stats, areas };
+    return { update, runs, stats, areas, news };
   }
 
   it("enchaîne les étapes et laisse le run en attente de publication", async () => {
@@ -301,6 +312,37 @@ describe("RunWeeklyUpdate", () => {
     expect((await runs.find(runId))?.status).toBe("staged");
     expect(areas.areas).toHaveLength(3);
     expect((await stats.findByRun(runId)).length).toBeGreaterThan(0);
+  });
+
+  it("ne produit aucune actualité au premier run, puis compare au dernier run publié", async () => {
+    let year = "2024";
+    let lifeExpectancy = "60";
+    const source: ObservationSource = {
+      fetch: (indicator) => {
+        const rows = rowsByIndicator.get(indicator.id) ?? [];
+        if (indicator.id !== "SP.DYN.LE00.IN") return Promise.resolve(rows);
+
+        return Promise.resolve([
+          makeRow("AAA", "2020", "58"),
+          makeRow("AAA", year, lifeExpectancy),
+          makeRow("BBB", "2024", "70"),
+        ]);
+      },
+    };
+    const { update, runs, news } = makeUpdate(source);
+    const firstRun = await update.execute(indicators);
+    await new PublishRun(runs, fixedClock()).execute(firstRun);
+    expect(await news.findByRun(firstRun)).toEqual([]);
+
+    year = "2025";
+    lifeExpectancy = "62";
+    const secondRun = await update.execute(indicators);
+
+    const secondRunNews = await news.findByRun(secondRun);
+    expect(secondRunNews.map((item) => [item.type, item.areaCode])).toContainEqual([
+      "record",
+      "AAA",
+    ]);
   });
 
   it("marque le run en échec et relance l'erreur quand une source tombe", async () => {

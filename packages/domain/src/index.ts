@@ -40,3 +40,4 @@ export { checkBounds } from "./bounds";
 export type { BoundsCheck } from "./bounds";
 export { SOURCE_DATABASES } from "./source-databases";
 export type { SourceDatabase } from "./source-databases";
+export * from "./news/index";

@@ -1,0 +1,2 @@
+ALTER TABLE "news_items" ADD COLUMN "region_code" text;--> statement-breakpoint
+ALTER TABLE "news_items" ADD CONSTRAINT "news_items_region_code_areas_code_fk" FOREIGN KEY ("region_code") REFERENCES "public"."areas"("code") ON DELETE no action ON UPDATE no action;

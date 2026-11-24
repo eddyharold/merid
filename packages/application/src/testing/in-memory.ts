@@ -5,6 +5,7 @@ import type {
   IndicatorId,
   IndicatorStat,
   LandBorders,
+  NewsItem,
   Observation,
   Revision,
   RunId,
@@ -16,6 +17,7 @@ import type {
   Clock,
   IndicatorRepository,
   Logger,
+  NewsRepository,
   ObservationRepository,
   ReferenceData,
   ReferenceDataSource,
@@ -188,5 +190,32 @@ export class InMemoryStatsRepository implements StatsRepository {
 
   findByRun(runId: RunId): Promise<IndicatorStat[]> {
     return Promise.resolve(this.saved.get(runId) ?? []);
+  }
+}
+
+export class InMemoryNewsRepository implements NewsRepository {
+  readonly items = new Map<string, { item: NewsItem; runId: RunId; isPublished: boolean }>();
+
+  existingIds(ids: ReadonlyArray<string>): Promise<ReadonlySet<string>> {
+    const published = ids.filter((id) => this.items.get(id)?.isPublished === true);
+
+    return Promise.resolve(new Set(published));
+  }
+
+  saveMany(runId: RunId, items: ReadonlyArray<NewsItem>): Promise<void> {
+    for (const item of items) this.items.set(item.id, { item, runId, isPublished: false });
+
+    return Promise.resolve();
+  }
+
+  findByRun(runId: RunId): Promise<NewsItem[]> {
+    const items = [...this.items.values()].filter((entry) => entry.runId === runId);
+
+    return Promise.resolve(items.map((entry) => entry.item));
+  }
+
+  markPublished(id: string): void {
+    const entry = this.items.get(id);
+    if (entry) entry.isPublished = true;
   }
 }

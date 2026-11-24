@@ -4,6 +4,7 @@ import type {
   IndicatorId,
   IndicatorStat,
   LandBorders,
+  NewsItem,
   Observation,
   RawObservation,
   Revision,
@@ -95,4 +96,10 @@ export interface Logger {
   info(message: string, context?: object): void;
   warn(message: string, context?: object): void;
   error(message: string, context?: object): void;
+}
+
+export interface NewsRepository {
+  existingIds(ids: ReadonlyArray<string>): Promise<ReadonlySet<string>>;
+  saveMany(runId: RunId, items: ReadonlyArray<NewsItem>): Promise<void>;
+  findByRun(runId: RunId): Promise<NewsItem[]>;
 }

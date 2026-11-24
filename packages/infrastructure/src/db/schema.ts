@@ -254,6 +254,7 @@ export const newsItems = pgTable(
     id: text("id").primaryKey(),
     type: newsType("type").notNull(),
     areaCode: text("area_code").references(() => areas.code),
+    regionCode: text("region_code").references(() => areas.code),
     indicatorId: text("indicator_id")
       .notNull()
       .references(() => indicators.id),

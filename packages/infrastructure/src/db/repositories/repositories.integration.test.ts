@@ -1,5 +1,5 @@
 import { INDICATORS, toAreaCode } from "@merid/domain";
-import type { Area, IndicatorStat, Observation } from "@merid/domain";
+import type { Area, IndicatorStat, NewsItem, Observation } from "@merid/domain";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -7,6 +7,7 @@ import { createDatabase, runMigrations } from "../client";
 import type { DatabaseConnection } from "../client";
 import { DrizzleAreaRepository } from "./drizzle-area-repository";
 import { DrizzleIndicatorRepository } from "./drizzle-indicator-repository";
+import { DrizzleNewsRepository } from "./drizzle-news-repository";
 import { DrizzleObservationRepository } from "./drizzle-observation-repository";
 import { DrizzleRunRepository } from "./drizzle-run-repository";
 import { DrizzleStatsRepository } from "./drizzle-stats-repository";
@@ -168,6 +169,71 @@ describe.skipIf(!databaseUrl)("Dépôts Drizzle (Postgres)", () => {
 
       expect((await runs.find(runId))?.status).toBe("failed");
       expect(await runs.findLastPublished()).toBeUndefined();
+    });
+  });
+
+  describe("DrizzleNewsRepository", () => {
+    const makeNews = (id: string, score = 0.5): NewsItem => ({
+      id,
+      type: "record",
+      areaCode: code("AAA"),
+      regionCode: code("SSF"),
+      indicatorId: lifeExpectancy.id,
+      year: 2024,
+      score,
+      params: { value: 61.5 },
+      createdAt: new Date("2026-11-24T03:00:00Z"),
+    });
+
+    it("enregistre les actualités d'un run et les relit à l'identique", async () => {
+      const runs = new DrizzleRunRepository(connection.db);
+      const repository = new DrizzleNewsRepository(connection.db);
+      const runId = await runs.start();
+      const world: NewsItem = {
+        ...makeNews("new_data-WLD-SP.DYN.LE00.IN-2024"),
+        type: "new_data",
+        areaCode: undefined,
+        regionCode: undefined,
+      };
+
+      await repository.saveMany(runId, [makeNews("record-AAA-SP.DYN.LE00.IN-2024"), world]);
+
+      const saved = await repository.findByRun(runId);
+      expect(saved).toHaveLength(2);
+      expect(saved).toContainEqual(makeNews("record-AAA-SP.DYN.LE00.IN-2024"));
+      expect(saved).toContainEqual(world);
+    });
+
+    it("ne connaît comme déjà publiées que les actualités publiées, pas celles en attente", async () => {
+      const runs = new DrizzleRunRepository(connection.db);
+      const repository = new DrizzleNewsRepository(connection.db);
+      const runId = await runs.start();
+      await repository.saveMany(runId, [makeNews("record-AAA-SP.DYN.LE00.IN-2024")]);
+      await runs.markStaged(runId, { rowsFetched: 0, rowsChanged: 0, warnings: [] });
+
+      const beforePublication = await repository.existingIds(["record-AAA-SP.DYN.LE00.IN-2024"]);
+      await runs.publish(runId, new Date("2026-11-24T03:00:00Z"));
+      const afterPublication = await repository.existingIds(["record-AAA-SP.DYN.LE00.IN-2024"]);
+
+      expect(beforePublication.size).toBe(0);
+      expect(afterPublication.size).toBe(1);
+    });
+
+    it("remplace une actualité en attente mais ne touche jamais à une actualité publiée", async () => {
+      const runs = new DrizzleRunRepository(connection.db);
+      const repository = new DrizzleNewsRepository(connection.db);
+      const first = await runs.start();
+      const second = await runs.start();
+      await repository.saveMany(first, [makeNews("record-AAA-SP.DYN.LE00.IN-2024", 0.1)]);
+      await repository.saveMany(second, [makeNews("record-AAA-SP.DYN.LE00.IN-2024", 0.9)]);
+      await runs.markStaged(second, { rowsFetched: 0, rowsChanged: 0, warnings: [] });
+      await runs.publish(second, new Date("2026-11-24T03:00:00Z"));
+
+      const third = await runs.start();
+      await repository.saveMany(third, [makeNews("record-AAA-SP.DYN.LE00.IN-2024", 0.3)]);
+
+      expect((await repository.findByRun(second))[0]?.score).toBeCloseTo(0.9);
+      expect(await repository.findByRun(third)).toEqual([]);
     });
   });
 
