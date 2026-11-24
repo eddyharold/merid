@@ -1,4 +1,4 @@
-import type { Area, Indicator, RawObservation } from "@merid/domain";
+import type { Area, Indicator, LandBorders, RawObservation } from "@merid/domain";
 
 export interface ObservationSource {
   fetch(indicator: Indicator): Promise<RawObservation[]>;
@@ -20,4 +20,8 @@ export interface Logger {
   info(message: string, context?: object): void;
   warn(message: string, context?: object): void;
   error(message: string, context?: object): void;
+}
+
+export interface BordersSource {
+  fetchBorders(): Promise<LandBorders>;
 }

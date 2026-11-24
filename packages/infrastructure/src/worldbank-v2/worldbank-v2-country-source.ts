@@ -1,6 +1,6 @@
 import type { CountrySource } from "@merid/application";
 import { toAreaCode } from "@merid/domain";
-import type { Area, AreaCode, AreaType } from "@merid/domain";
+import type { Area, AreaCode, AreaType, Coordinates } from "@merid/domain";
 import { z } from "zod";
 
 import { DEFAULT_RETRY_OPTIONS, getJsonWithRetry } from "../http/get-json-with-retry";
@@ -18,6 +18,8 @@ const countrySchema = z.object({
   name: z.string(),
   region: referenceSchema,
   incomeLevel: referenceSchema,
+  latitude: z.string(),
+  longitude: z.string(),
 });
 const responseSchema = z.tuple([z.unknown(), z.array(countrySchema)]);
 
@@ -63,6 +65,7 @@ function toArea(row: CountryRow, regionCodes: ReadonlySet<string>): Area {
     type: isAggregate ? classifyAggregate(row.id, regionCodes) : "country",
     regionCode: isAggregate ? undefined : toOptionalAreaCode(row.region.id),
     incomeCode: isAggregate ? undefined : toOptionalAreaCode(row.incomeLevel.id),
+    capital: isAggregate ? undefined : toCoordinates(row),
   };
 }
 
@@ -72,6 +75,14 @@ function classifyAggregate(code: string, regionCodes: ReadonlySet<string>): Area
   if (regionCodes.has(code)) return "region";
 
   return "other_aggregate";
+}
+
+function toCoordinates(row: CountryRow): Coordinates | undefined {
+  const latitude = Number.parseFloat(row.latitude);
+  const longitude = Number.parseFloat(row.longitude);
+  if (Number.isNaN(latitude) || Number.isNaN(longitude)) return undefined;
+
+  return { latitude, longitude };
 }
 
 function toOptionalAreaCode(value: string): AreaCode | undefined {

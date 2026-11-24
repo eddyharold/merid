@@ -98,6 +98,8 @@ describe("WorldBankV2CountrySource", () => {
     name: `${id} `,
     region: { id: regionId },
     incomeLevel: { id: incomeId },
+    latitude: regionId === "NA" ? "" : "14.7",
+    longitude: regionId === "NA" ? "" : "-17.4",
   });
 
   it("distingue pays, monde, régions et groupes de revenu", async () => {
@@ -122,6 +124,12 @@ describe("WorldBankV2CountrySource", () => {
       ["LMC", "income_group"],
       ["EMU", "other_aggregate"],
     ]);
-    expect(areas[0]).toMatchObject({ name: "SEN", regionCode: "SSF", incomeCode: "LMC" });
+    expect(areas[0]).toMatchObject({
+      name: "SEN",
+      regionCode: "SSF",
+      incomeCode: "LMC",
+      capital: { latitude: 14.7, longitude: -17.4 },
+    });
+    expect(areas[1]?.capital).toBeUndefined();
   });
 });

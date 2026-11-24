@@ -10,6 +10,11 @@ export const AREA_TYPES = [
 ] as const;
 export type AreaType = (typeof AREA_TYPES)[number];
 
+export type Coordinates = {
+  latitude: number;
+  longitude: number;
+};
+
 export type Area = {
   code: AreaCode;
   iso2: string | undefined;
@@ -17,6 +22,7 @@ export type Area = {
   type: AreaType;
   regionCode: AreaCode | undefined;
   incomeCode: AreaCode | undefined;
+  capital: Coordinates | undefined;
 };
 
 const AREA_CODE_PATTERN = /^[A-Z0-9_]{2,}$/;

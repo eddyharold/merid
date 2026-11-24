@@ -2,8 +2,17 @@ import { INDICATORS, toAreaCode } from "@merid/domain";
 import type { Area, Indicator, RawObservation } from "@merid/domain";
 import { describe, expect, it } from "vitest";
 
-import type { Clock, CountrySource, IndicatorCatalog, Logger, ObservationSource } from "../ports";
+import { MissingSimilarityDataError } from "../errors";
+import type {
+  BordersSource,
+  Clock,
+  CountrySource,
+  IndicatorCatalog,
+  Logger,
+  ObservationSource,
+} from "../ports";
 import { CollectObservations } from "./collect-observations";
+import { ComputeStats } from "./compute-stats";
 import { VerifyIndicators } from "./verify-indicators";
 
 const silentLogger: Logger = { info: () => {}, warn: () => {}, error: () => {} };
@@ -17,6 +26,7 @@ function makeArea(code: string, type: Area["type"]): Area {
     type,
     regionCode: undefined,
     incomeCode: undefined,
+    capital: undefined,
   };
 }
 
@@ -90,5 +100,63 @@ describe("CollectObservations", () => {
     ).execute([indicator]);
 
     expect(collection?.isPublishable).toBe(false);
+  });
+});
+
+describe("ComputeStats", () => {
+  const areas = [makeArea("AAA", "country"), makeArea("BBB", "country"), makeArea("WLD", "world")];
+  const borders: BordersSource = { fetchBorders: () => Promise.resolve(new Map()) };
+  const countrySource: CountrySource = { fetchAreas: () => Promise.resolve(areas) };
+
+  function makeCollection(indicatorId: string, rows: ReadonlyArray<[string, number]>) {
+    const indicator = INDICATORS.find((candidate) => candidate.id === indicatorId);
+    if (!indicator) throw new Error(`Unknown indicator: ${indicatorId}`);
+
+    return {
+      indicator,
+      observations: rows.map(([areaCode, value]) => ({
+        indicatorId: indicator.id,
+        areaCode: toAreaCode(areaCode),
+        year: 2024,
+        value,
+        status: null,
+      })),
+      coverage: rows.length,
+      isPublishable: true,
+    };
+  }
+
+  it("calcule les statistiques des indicateurs publiables", async () => {
+    const collections = [
+      makeCollection("NY.GDP.PCAP.PP.CD", [
+        ["AAA", 1000],
+        ["BBB", 2000],
+      ]),
+      makeCollection("SP.POP.TOTL", [
+        ["AAA", 1e6],
+        ["BBB", 2e6],
+      ]),
+      makeCollection("SP.DYN.LE00.IN", [
+        ["AAA", 60],
+        ["BBB", 70],
+      ]),
+    ];
+
+    const stats = await new ComputeStats(countrySource, borders, fixedClock, silentLogger).execute(
+      collections,
+    );
+
+    const lifeExpectancy = stats.filter((stat) => stat.indicatorId === "SP.DYN.LE00.IN");
+    expect(lifeExpectancy.find((stat) => stat.areaCode === "BBB")?.rank).toBe(1);
+  });
+
+  it("échoue explicitement quand le PIB ou la population n'ont pas été collectés", async () => {
+    const collections = [makeCollection("SP.DYN.LE00.IN", [["AAA", 60]])];
+
+    const execution = new ComputeStats(countrySource, borders, fixedClock, silentLogger).execute(
+      collections,
+    );
+
+    await expect(execution).rejects.toThrow(MissingSimilarityDataError);
   });
 });
