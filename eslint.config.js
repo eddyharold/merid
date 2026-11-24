@@ -107,7 +107,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["**/*.test.ts"],
+    files: ["**/*.test.ts", "**/testing/**/*.ts"],
     rules: {
       "@typescript-eslint/require-await": "off",
       "@typescript-eslint/no-empty-function": "off",
@@ -115,7 +115,7 @@ export default tseslint.config(
   },
   { files: ["**/*.js", "**/*.mjs"], ...tseslint.configs.disableTypeChecked },
   {
-    files: ["eslint.config.js", "commitlint.config.js"],
+    files: ["eslint.config.js", "commitlint.config.js", "**/drizzle.config.ts"],
     rules: { "no-restricted-exports": "off" },
   },
 );

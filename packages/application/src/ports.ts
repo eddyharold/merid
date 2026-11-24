@@ -1,4 +1,16 @@
-import type { Area, Indicator, LandBorders, RawObservation } from "@merid/domain";
+import type {
+  Area,
+  Indicator,
+  IndicatorId,
+  IndicatorStat,
+  LandBorders,
+  Observation,
+  RawObservation,
+  Revision,
+  RunId,
+  RunSummary,
+} from "@merid/domain";
+import type { AreaCode } from "@merid/domain";
 
 export interface ObservationSource {
   fetch(indicator: Indicator): Promise<RawObservation[]>;
@@ -12,6 +24,69 @@ export interface CountrySource {
   fetchAreas(): Promise<Area[]>;
 }
 
+export interface BordersSource {
+  fetchBorders(): Promise<LandBorders>;
+}
+
+export type ReferenceData = {
+  areas: ReadonlyArray<Area>;
+  landBorders: LandBorders;
+};
+
+export interface ReferenceDataSource {
+  load(): Promise<ReferenceData>;
+}
+
+export type SimilarAreas = ReadonlyMap<AreaCode, ReadonlyArray<AreaCode>>;
+
+export type RunDetails = {
+  rowsFetched: number;
+  rowsChanged: number;
+  warnings: ReadonlyArray<string>;
+};
+
+export interface RunRepository {
+  start(): Promise<RunId>;
+  find(runId: RunId): Promise<RunSummary | undefined>;
+  findLastPublished(): Promise<RunId | undefined>;
+  markStaged(runId: RunId, details: RunDetails): Promise<void>;
+  markFailed(runId: RunId, error: string): Promise<void>;
+  publish(runId: RunId, publishedAt: Date): Promise<void>;
+  reject(runId: RunId): Promise<void>;
+}
+
+export interface AreaRepository {
+  saveAll(areas: ReadonlyArray<Area>, landBorders: LandBorders): Promise<void>;
+  findAll(): Promise<Area[]>;
+  findLandBorders(): Promise<LandBorders>;
+}
+
+export interface IndicatorRepository {
+  saveDefinitions(indicators: ReadonlyArray<Indicator>): Promise<void>;
+}
+
+export type UpsertReport = {
+  inserted: number;
+  revisions: ReadonlyArray<Revision>;
+};
+
+export interface ObservationRepository {
+  upsertMany(
+    runId: RunId,
+    indicatorId: IndicatorId,
+    observations: ReadonlyArray<Observation>,
+  ): Promise<UpsertReport>;
+}
+
+export interface StatsRepository {
+  save(
+    runId: RunId,
+    stats: ReadonlyArray<IndicatorStat>,
+    similarAreas: SimilarAreas,
+  ): Promise<void>;
+  findByRun(runId: RunId): Promise<IndicatorStat[]>;
+}
+
 export interface Clock {
   now(): Date;
 }
@@ -20,8 +95,4 @@ export interface Logger {
   info(message: string, context?: object): void;
   warn(message: string, context?: object): void;
   error(message: string, context?: object): void;
-}
-
-export interface BordersSource {
-  fetchBorders(): Promise<LandBorders>;
 }

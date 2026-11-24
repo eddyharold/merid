@@ -1,4 +1,4 @@
-import type { Direction, Indicator, ThemeId, Unit } from "./indicator";
+import type { Direction, Indicator, ThemeId, Unit, ValueRange } from "./indicator";
 import { TOTAL_CODE, toData360Id } from "./indicator";
 import type { IndicatorId } from "./shared/brand";
 
@@ -19,7 +19,16 @@ type IndicatorDefinition = {
   ageCode?: string;
   sexCode?: string;
   urbanisationCode?: string;
+  hasUnboundedPercent?: boolean;
 };
+
+const PERCENT_RANGE = { min: 0, max: 100 } as const;
+
+function resolveRange(definition: IndicatorDefinition): ValueRange | undefined {
+  if (definition.unit !== "percent" || definition.hasUnboundedPercent) return undefined;
+
+  return PERCENT_RANGE;
+}
 
 function defineIndicator(definition: IndicatorDefinition): Indicator {
   return {
@@ -33,6 +42,7 @@ function defineIndicator(definition: IndicatorDefinition): Indicator {
     weight: definition.weight ?? DEFAULT_WEIGHT,
     thresholds: definition.thresholds ?? [],
     minCoverage: DEFAULT_MIN_COVERAGE,
+    range: resolveRange(definition),
     ageCode: definition.ageCode ?? TOTAL_CODE,
     sexCode: definition.sexCode ?? TOTAL_CODE,
     urbanisationCode: definition.urbanisationCode ?? TOTAL_CODE,
@@ -75,6 +85,7 @@ export const INDICATORS: ReadonlyArray<Indicator> = [
     themeId: "income",
     direction: "higher_better",
     unit: "percent",
+    hasUnboundedPercent: true,
   }),
   defineIndicator({
     id: "SI.POV.DDAY",
@@ -94,6 +105,7 @@ export const INDICATORS: ReadonlyArray<Indicator> = [
     themeId: "cost_of_living",
     direction: "neutral",
     unit: "percent",
+    hasUnboundedPercent: true,
   }),
   defineIndicator({
     id: "SL.UEM.TOTL.ZS",
@@ -135,6 +147,7 @@ export const INDICATORS: ReadonlyArray<Indicator> = [
     direction: "higher_better",
     unit: "percent",
     thresholds: ACCESS_THRESHOLDS,
+    hasUnboundedPercent: true,
   }),
   defineIndicator({
     id: "SE.ADT.LITR.ZS",

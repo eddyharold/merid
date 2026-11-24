@@ -1,7 +1,7 @@
 import { cleanRows, computeCoverage } from "@merid/domain";
 import type { AreaCode, Indicator, Observation } from "@merid/domain";
 
-import type { Clock, CountrySource, Logger, ObservationSource } from "../ports";
+import type { Clock, Logger, ObservationSource, ReferenceDataSource } from "../ports";
 
 export type IndicatorCollection = {
   indicator: Indicator;
@@ -13,7 +13,7 @@ export type IndicatorCollection = {
 export class CollectObservations {
   constructor(
     private readonly source: ObservationSource,
-    private readonly countries: CountrySource,
+    private readonly reference: ReferenceDataSource,
     private readonly clock: Clock,
     private readonly logger: Logger,
   ) {}
@@ -31,7 +31,7 @@ export class CollectObservations {
   }
 
   private async loadCountryCodes(): Promise<ReadonlySet<AreaCode>> {
-    const areas = await this.countries.fetchAreas();
+    const { areas } = await this.reference.load();
     const countries = areas.filter((area) => area.type === "country");
 
     return new Set(countries.map((country) => country.code));

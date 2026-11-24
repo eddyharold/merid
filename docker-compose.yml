@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: merid
+      POSTGRES_PASSWORD: merid
+      POSTGRES_DB: merid
+    ports:
+      - "5433:5432"
+    volumes:
+      - merid-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U merid -d merid"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  merid-postgres:

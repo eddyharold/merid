@@ -1,57 +1,76 @@
-import { CollectObservations, ComputeStats, VerifyIndicators } from "@merid/application";
+import {
+  CollectObservations,
+  ComputeStats,
+  IngestObservations,
+  PublishRun,
+  RejectRun,
+  RunWeeklyUpdate,
+  SyncReferenceData,
+  ValidateRun,
+  VerifyIndicators,
+} from "@merid/application";
 import type { Clock } from "@merid/application";
-import { GDP_PER_CAPITA_INDICATOR_ID, INDICATORS, POPULATION_INDICATOR_ID } from "@merid/domain";
+import {
+  GDP_PER_CAPITA_INDICATOR_ID,
+  INDICATORS,
+  POPULATION_INDICATOR_ID,
+  toRunId,
+} from "@merid/domain";
 import type { IndicatorStat } from "@merid/domain";
 import {
+  ApiReferenceDataSource,
   Data360IndicatorCatalog,
   Data360ObservationSource,
+  DatabaseReferenceDataSource,
+  DrizzleAreaRepository,
+  DrizzleIndicatorRepository,
+  DrizzleObservationRepository,
+  DrizzleRunRepository,
+  DrizzleStatsRepository,
   MledozeBordersSource,
   WorldBankV2CountrySource,
   createConsoleLogger,
+  createDatabase,
+  readDatabaseUrl,
+  runMigrations,
 } from "@merid/infrastructure";
 
 const clock: Clock = { now: () => new Date() };
 const logger = createConsoleLogger();
-
-const verifyIndicators = new VerifyIndicators(new Data360IndicatorCatalog(), logger);
-const collectObservations = new CollectObservations(
-  new Data360ObservationSource(),
-  new WorldBankV2CountrySource(),
-  clock,
-  logger,
-);
-
-const computeStats = new ComputeStats(
+const observationSource = new Data360ObservationSource();
+const apiReference = new ApiReferenceDataSource(
   new WorldBankV2CountrySource(),
   new MledozeBordersSource(),
-  clock,
-  logger,
 );
 
-async function runCheckIndicators(): Promise<number> {
-  const activeIndicators = INDICATORS.filter((indicator) => indicator.isActive);
-
-  const { missing } = await verifyIndicators.execute(activeIndicators);
-
-  console.info(
-    `${activeIndicators.length - missing.length}/${activeIndicators.length} indicators found`,
+function activeIndicators(indicatorId?: string) {
+  return INDICATORS.filter(
+    (indicator) =>
+      indicator.isActive && (indicatorId === undefined || indicator.id === indicatorId),
   );
+}
+
+async function runCheckIndicators(): Promise<number> {
+  const verifyIndicators = new VerifyIndicators(new Data360IndicatorCatalog(), logger);
+  const indicators = activeIndicators();
+
+  const { missing } = await verifyIndicators.execute(indicators);
+
+  console.info(`${indicators.length - missing.length}/${indicators.length} indicators found`);
 
   return missing.length === 0 ? 0 : 1;
 }
 
 async function runCollect(indicatorId: string | undefined): Promise<number> {
-  const indicators = INDICATORS.filter(
-    (indicator) =>
-      indicator.isActive && (indicatorId === undefined || indicator.id === indicatorId),
-  );
+  const indicators = activeIndicators(indicatorId);
   if (indicators.length === 0) {
     console.error(`No active indicator matches "${indicatorId ?? ""}"`);
 
     return 1;
   }
 
-  const collections = await collectObservations.execute(indicators);
+  const collect = new CollectObservations(observationSource, apiReference, clock, logger);
+  const collections = await collect.execute(indicators);
 
   for (const { indicator, observations, coverage, isPublishable } of collections) {
     const status = isPublishable ? "ok" : "EXCLUDED";
@@ -67,10 +86,7 @@ async function runStats(
   areaCode: string | undefined,
   indicatorId: string | undefined,
 ): Promise<number> {
-  const targets = INDICATORS.filter(
-    (indicator) =>
-      indicator.isActive && (indicatorId === undefined || indicator.id === indicatorId),
-  );
+  const targets = activeIndicators(indicatorId);
   if (!areaCode || targets.length === 0) {
     console.error("Usage: pipeline stats <ISO3> [indicatorId]");
 
@@ -83,8 +99,9 @@ async function runStats(
       indicator.id === GDP_PER_CAPITA_INDICATOR_ID ||
       indicator.id === POPULATION_INDICATOR_ID,
   );
-  const collections = await collectObservations.execute(required);
-  const stats = await computeStats.execute(collections);
+  const collect = new CollectObservations(observationSource, apiReference, clock, logger);
+  const collections = await collect.execute(required);
+  const { stats } = await new ComputeStats(apiReference, clock, logger).execute(collections);
 
   const countryStats = stats.filter(
     (stat) =>
@@ -112,15 +129,94 @@ function formatStat(stat: IndicatorStat): string {
   ].join(" | ");
 }
 
+async function withDatabase<T>(
+  action: (connection: ReturnType<typeof createDatabase>) => Promise<T>,
+): Promise<T> {
+  const connection = createDatabase(readDatabaseUrl(process.env));
+
+  try {
+    return await action(connection);
+  } finally {
+    await connection.close();
+  }
+}
+
+async function runMigrate(): Promise<number> {
+  await withDatabase(({ db }) => runMigrations(db));
+  console.info("Migrations applied");
+
+  return 0;
+}
+
+async function runWeeklyUpdate(): Promise<number> {
+  return withDatabase(async ({ db }) => {
+    const areas = new DrizzleAreaRepository(db);
+    const databaseReference = new DatabaseReferenceDataSource(areas);
+    const update = new RunWeeklyUpdate({
+      runs: new DrizzleRunRepository(db),
+      syncReference: new SyncReferenceData(
+        apiReference,
+        areas,
+        new DrizzleIndicatorRepository(db),
+        logger,
+      ),
+      collect: new CollectObservations(observationSource, databaseReference, clock, logger),
+      ingest: new IngestObservations(
+        new DrizzleObservationRepository(db),
+        databaseReference,
+        logger,
+      ),
+      validate: new ValidateRun(),
+      computeStats: new ComputeStats(databaseReference, clock, logger),
+      stats: new DrizzleStatsRepository(db),
+      logger,
+    });
+
+    const runId = await update.execute(activeIndicators());
+
+    console.info(`Run ${runId} is staged. Review it, then: pipeline publish --run ${runId}`);
+
+    return 0;
+  });
+}
+
+async function runTransition(
+  command: "publish" | "reject",
+  flag: string | undefined,
+  value: string | undefined,
+): Promise<number> {
+  if (flag !== "--run" || !value) {
+    console.error(`Usage: pipeline ${command} --run <runId>`);
+
+    return 2;
+  }
+
+  const runId = toRunId(value);
+  await withDatabase(async ({ db }) => {
+    const runs = new DrizzleRunRepository(db);
+
+    if (command === "publish") await new PublishRun(runs, clock).execute(runId);
+    else await new RejectRun(runs).execute(runId);
+  });
+  console.info(`Run ${runId}: ${command === "publish" ? "published" : "rejected"}`);
+
+  return 0;
+}
+
 async function main(argv: ReadonlyArray<string>): Promise<number> {
   const [command, ...rest] = argv;
 
   if (command === "check-indicators") return runCheckIndicators();
   if (command === "collect") return runCollect(rest[0]);
   if (command === "stats") return runStats(rest[0], rest[1]);
+  if (command === "migrate") return runMigrate();
+  if (command === "run") return runWeeklyUpdate();
+  if (command === "publish" || command === "reject") {
+    return runTransition(command, rest[0], rest[1]);
+  }
 
   console.error(
-    "Usage: pipeline <check-indicators | collect [indicatorId] | stats <ISO3> [indicatorId]>",
+    "Usage: pipeline <check-indicators | collect [id] | stats <ISO3> [id] | migrate | run | publish --run <id> | reject --run <id>>",
   );
 
   return 2;

@@ -1,40 +1,46 @@
-import { INDICATORS, toAreaCode } from "@merid/domain";
-import type { Area, Indicator, RawObservation } from "@merid/domain";
+import { INDICATORS } from "@merid/domain";
+import type { Indicator, RawObservation, RunId } from "@merid/domain";
 import { describe, expect, it } from "vitest";
 
-import { MissingSimilarityDataError } from "../errors";
-import type {
-  BordersSource,
-  Clock,
-  CountrySource,
-  IndicatorCatalog,
-  Logger,
-  ObservationSource,
-} from "../ports";
+import {
+  BlockingRevisionError,
+  InvalidRunTransitionError,
+  MissingSimilarityDataError,
+} from "../errors";
+import type { IndicatorCatalog, ObservationSource, ReferenceData } from "../ports";
+import {
+  InMemoryAreaRepository,
+  InMemoryIndicatorRepository,
+  InMemoryObservationRepository,
+  InMemoryReferenceData,
+  InMemoryRunRepository,
+  InMemoryStatsRepository,
+  fixedClock,
+  makeArea,
+  silentLogger,
+} from "../testing/in-memory";
 import { CollectObservations } from "./collect-observations";
+import type { IndicatorCollection } from "./collect-observations";
 import { ComputeStats } from "./compute-stats";
+import { IngestObservations } from "./ingest-observations";
+import { PublishRun, RejectRun } from "./publish-run";
+import { RunWeeklyUpdate } from "./run-weekly-update";
+import { SyncReferenceData } from "./sync-reference-data";
+import { ValidateRun } from "./validate-run";
 import { VerifyIndicators } from "./verify-indicators";
 
-const silentLogger: Logger = { info: () => {}, warn: () => {}, error: () => {} };
-const fixedClock: Clock = { now: () => new Date("2026-11-24T00:00:00Z") };
+function findIndicator(id: string): Indicator {
+  const indicator = INDICATORS.find((candidate) => candidate.id === id);
+  if (!indicator) throw new Error(`Unknown indicator in test: ${id}`);
 
-function makeArea(code: string, type: Area["type"]): Area {
-  return {
-    code: toAreaCode(code),
-    iso2: undefined,
-    name: code,
-    type,
-    regionCode: undefined,
-    incomeCode: undefined,
-    capital: undefined,
-  };
+  return indicator;
 }
 
-function makeRow(areaCode: string, year: string): RawObservation {
+function makeRow(areaCode: string, year: string, value = "10"): RawObservation {
   return {
     areaCode,
     period: year,
-    value: "10",
+    value,
     status: null,
     sex: "_T",
     age: "_T",
@@ -43,18 +49,39 @@ function makeRow(areaCode: string, year: string): RawObservation {
   };
 }
 
-function firstIndicator(): Indicator {
-  const indicator = INDICATORS[0];
-  if (!indicator) throw new Error("No indicator defined");
+function makeCollection(
+  indicatorId: string,
+  rows: ReadonlyArray<[string, number]>,
+): IndicatorCollection {
+  const indicator = findIndicator(indicatorId);
 
-  return indicator;
+  return {
+    indicator,
+    observations: rows.map(([areaCode, value]) => ({
+      indicatorId: indicator.id,
+      areaCode: makeArea(areaCode).code,
+      year: 2024,
+      value,
+      status: null,
+    })),
+    coverage: rows.length,
+    isPublishable: true,
+  };
 }
+
+const reference: ReferenceData = {
+  areas: [makeArea("AAA"), makeArea("BBB"), makeArea("WLD", "world")],
+  landBorders: new Map(),
+};
+const referenceSource = new InMemoryReferenceData(reference);
 
 describe("VerifyIndicators", () => {
   it("signale les indicateurs absents du catalogue", async () => {
     const [kept, absent] = INDICATORS;
     if (!kept || !absent) throw new Error("Not enough indicators");
-    const catalog: IndicatorCatalog = { listIds: async () => new Set([kept.data360Id]) };
+    const catalog: IndicatorCatalog = {
+      listIds: () => Promise.resolve(new Set([kept.data360Id])),
+    };
 
     const report = await new VerifyIndicators(catalog, silentLogger).execute([kept, absent]);
 
@@ -63,70 +90,33 @@ describe("VerifyIndicators", () => {
 });
 
 describe("CollectObservations", () => {
-  const countries: CountrySource = {
-    fetchAreas: async () => [
-      makeArea("SEN", "country"),
-      makeArea("CMR", "country"),
-      makeArea("WLD", "world"),
-    ],
-  };
+  function collect(rows: RawObservation[], minCoverage: number) {
+    const source: ObservationSource = { fetch: () => Promise.resolve(rows) };
+    const collector = new CollectObservations(source, referenceSource, fixedClock(), silentLogger);
+
+    return collector.execute([{ ...findIndicator("SP.DYN.LE00.IN"), minCoverage }]);
+  }
 
   it("marque un indicateur publiable quand la couverture atteint le minimum", async () => {
-    const indicator: Indicator = { ...firstIndicator(), minCoverage: 2 };
-    const source: ObservationSource = {
-      fetch: async () => [makeRow("SEN", "2024"), makeRow("CMR", "2023"), makeRow("WLD", "2024")],
-    };
+    const rows = [makeRow("AAA", "2024"), makeRow("BBB", "2023"), makeRow("WLD", "2024")];
 
-    const [collection] = await new CollectObservations(
-      source,
-      countries,
-      fixedClock,
-      silentLogger,
-    ).execute([indicator]);
+    const [collection] = await collect(rows, 2);
 
     expect(collection?.coverage).toBe(2);
     expect(collection?.isPublishable).toBe(true);
   });
 
   it("exclut un indicateur dont la couverture est insuffisante", async () => {
-    const indicator: Indicator = { ...firstIndicator(), minCoverage: 100 };
-    const source: ObservationSource = { fetch: async () => [makeRow("SEN", "2024")] };
-
-    const [collection] = await new CollectObservations(
-      source,
-      countries,
-      fixedClock,
-      silentLogger,
-    ).execute([indicator]);
+    const [collection] = await collect([makeRow("AAA", "2024")], 100);
 
     expect(collection?.isPublishable).toBe(false);
   });
 });
 
 describe("ComputeStats", () => {
-  const areas = [makeArea("AAA", "country"), makeArea("BBB", "country"), makeArea("WLD", "world")];
-  const borders: BordersSource = { fetchBorders: () => Promise.resolve(new Map()) };
-  const countrySource: CountrySource = { fetchAreas: () => Promise.resolve(areas) };
+  const stats = new ComputeStats(referenceSource, fixedClock(), silentLogger);
 
-  function makeCollection(indicatorId: string, rows: ReadonlyArray<[string, number]>) {
-    const indicator = INDICATORS.find((candidate) => candidate.id === indicatorId);
-    if (!indicator) throw new Error(`Unknown indicator: ${indicatorId}`);
-
-    return {
-      indicator,
-      observations: rows.map(([areaCode, value]) => ({
-        indicatorId: indicator.id,
-        areaCode: toAreaCode(areaCode),
-        year: 2024,
-        value,
-        status: null,
-      })),
-      coverage: rows.length,
-      isPublishable: true,
-    };
-  }
-
-  it("calcule les statistiques des indicateurs publiables", async () => {
+  it("calcule les statistiques et les pays semblables des indicateurs publiables", async () => {
     const collections = [
       makeCollection("NY.GDP.PCAP.PP.CD", [
         ["AAA", 1000],
@@ -142,21 +132,183 @@ describe("ComputeStats", () => {
       ]),
     ];
 
-    const stats = await new ComputeStats(countrySource, borders, fixedClock, silentLogger).execute(
-      collections,
-    );
+    const computed = await stats.execute(collections);
 
-    const lifeExpectancy = stats.filter((stat) => stat.indicatorId === "SP.DYN.LE00.IN");
+    const lifeExpectancy = computed.stats.filter((stat) => stat.indicatorId === "SP.DYN.LE00.IN");
     expect(lifeExpectancy.find((stat) => stat.areaCode === "BBB")?.rank).toBe(1);
+    expect(computed.similarAreas.get(makeArea("AAA").code)).toEqual(["BBB"]);
+  });
+
+  it("ne propose jamais un agrégat comme pays semblable", async () => {
+    const collections = [
+      makeCollection("NY.GDP.PCAP.PP.CD", [
+        ["AAA", 1000],
+        ["BBB", 2000],
+        ["WLD", 1500],
+      ]),
+      makeCollection("SP.POP.TOTL", [
+        ["AAA", 1e6],
+        ["BBB", 2e6],
+        ["WLD", 1.5e6],
+      ]),
+    ];
+
+    const { similarAreas } = await stats.execute(collections);
+
+    expect([...similarAreas.keys()]).not.toContain("WLD");
+    expect([...similarAreas.values()].flat()).not.toContain("WLD");
   });
 
   it("échoue explicitement quand le PIB ou la population n'ont pas été collectés", async () => {
     const collections = [makeCollection("SP.DYN.LE00.IN", [["AAA", 60]])];
 
-    const execution = new ComputeStats(countrySource, borders, fixedClock, silentLogger).execute(
-      collections,
-    );
+    await expect(stats.execute(collections)).rejects.toThrow(MissingSimilarityDataError);
+  });
+});
 
-    await expect(execution).rejects.toThrow(MissingSimilarityDataError);
+describe("IngestObservations et ValidateRun", () => {
+  const runId = "run-1" as RunId;
+
+  function makeIngest() {
+    return new IngestObservations(
+      new InMemoryObservationRepository(),
+      referenceSource,
+      silentLogger,
+    );
+  }
+
+  it("écarte les valeurs hors bornes et les zones inconnues, avec un avertissement", async () => {
+    const collection = makeCollection("IT.NET.USER.ZS", [
+      ["AAA", 50],
+      ["BBB", 130],
+      ["ZZZ", 40],
+    ]);
+
+    const report = await makeIngest().execute(runId, [collection]);
+
+    expect(report.rowsFetched).toBe(1);
+    expect(report.warnings).toHaveLength(2);
+  });
+
+  it("ignore un indicateur exclu pour couverture insuffisante", async () => {
+    const collection = {
+      ...makeCollection("IT.NET.USER.ZS", [["AAA", 50]]),
+      isPublishable: false,
+    };
+
+    const report = await makeIngest().execute(runId, [collection]);
+
+    expect(report.rowsFetched).toBe(0);
+    expect(report.warnings[0]).toContain("excluded");
+  });
+
+  it("bloque le run quand une valeur déjà publiée est révisée de plus de 50 %", async () => {
+    const ingest = makeIngest();
+    await ingest.execute(runId, [makeCollection("SP.DYN.LE00.IN", [["AAA", 60]])]);
+
+    const report = await ingest.execute(runId, [makeCollection("SP.DYN.LE00.IN", [["AAA", 100]])]);
+
+    expect(() => new ValidateRun().execute(report)).toThrow(BlockingRevisionError);
+  });
+
+  it("tolère une petite révision", async () => {
+    const ingest = makeIngest();
+    await ingest.execute(runId, [makeCollection("SP.DYN.LE00.IN", [["AAA", 60]])]);
+
+    const report = await ingest.execute(runId, [makeCollection("SP.DYN.LE00.IN", [["AAA", 61]])]);
+
+    expect(report.rowsChanged).toBe(1);
+    expect(() => new ValidateRun().execute(report)).not.toThrow();
+  });
+});
+
+describe("PublishRun et RejectRun", () => {
+  async function makeStagedRuns() {
+    const runs = new InMemoryRunRepository();
+    const first = await runs.start();
+    const second = await runs.start();
+    await runs.markStaged(first, { rowsFetched: 0, rowsChanged: 0, warnings: [] });
+    await runs.markStaged(second, { rowsFetched: 0, rowsChanged: 0, warnings: [] });
+
+    return { runs, first, second };
+  }
+
+  it("publie un run et marque l'ancien run en attente comme remplacé", async () => {
+    const { runs, first, second } = await makeStagedRuns();
+
+    await new PublishRun(runs, fixedClock()).execute(second);
+
+    expect((await runs.find(second))?.status).toBe("published");
+    expect((await runs.find(first))?.status).toBe("superseded");
+  });
+
+  it("refuse de publier un run déjà rejeté", async () => {
+    const { runs, first } = await makeStagedRuns();
+    await new RejectRun(runs).execute(first);
+
+    const publication = new PublishRun(runs, fixedClock()).execute(first);
+
+    await expect(publication).rejects.toThrow(InvalidRunTransitionError);
+  });
+});
+
+describe("RunWeeklyUpdate", () => {
+  const indicators = ["NY.GDP.PCAP.PP.CD", "SP.POP.TOTL", "SP.DYN.LE00.IN"]
+    .map(findIndicator)
+    .map((indicator) => ({ ...indicator, minCoverage: 2 }));
+  const rowsByIndicator = new Map<string, RawObservation[]>([
+    ["NY.GDP.PCAP.PP.CD", [makeRow("AAA", "2024", "1000"), makeRow("BBB", "2024", "2000")]],
+    ["SP.POP.TOTL", [makeRow("AAA", "2024", "1000000"), makeRow("BBB", "2024", "2000000")]],
+    ["SP.DYN.LE00.IN", [makeRow("AAA", "2024", "60"), makeRow("BBB", "2024", "70")]],
+  ]);
+
+  function makeUpdate(source: ObservationSource) {
+    const runs = new InMemoryRunRepository();
+    const stats = new InMemoryStatsRepository();
+    const areas = new InMemoryAreaRepository();
+    const clock = fixedClock();
+    const update = new RunWeeklyUpdate({
+      runs,
+      syncReference: new SyncReferenceData(
+        referenceSource,
+        areas,
+        new InMemoryIndicatorRepository(),
+        silentLogger,
+      ),
+      collect: new CollectObservations(source, referenceSource, clock, silentLogger),
+      ingest: new IngestObservations(
+        new InMemoryObservationRepository(),
+        referenceSource,
+        silentLogger,
+      ),
+      validate: new ValidateRun(),
+      computeStats: new ComputeStats(referenceSource, clock, silentLogger),
+      stats,
+      logger: silentLogger,
+    });
+
+    return { update, runs, stats, areas };
+  }
+
+  it("enchaîne les étapes et laisse le run en attente de publication", async () => {
+    const source: ObservationSource = {
+      fetch: (indicator) => Promise.resolve(rowsByIndicator.get(indicator.id) ?? []),
+    };
+    const { update, runs, stats, areas } = makeUpdate(source);
+
+    const runId = await update.execute(indicators);
+
+    expect((await runs.find(runId))?.status).toBe("staged");
+    expect(areas.areas).toHaveLength(3);
+    expect((await stats.findByRun(runId)).length).toBeGreaterThan(0);
+  });
+
+  it("marque le run en échec et relance l'erreur quand une source tombe", async () => {
+    const failing: ObservationSource = { fetch: () => Promise.reject(new Error("API down")) };
+    const { update, runs } = makeUpdate(failing);
+
+    await expect(update.execute(indicators)).rejects.toThrow("API down");
+
+    expect([...runs.runs.values()][0]?.status).toBe("failed");
   });
 });

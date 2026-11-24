@@ -1,14 +1,38 @@
 export type {
+  AreaRepository,
   BordersSource,
   Clock,
   CountrySource,
   IndicatorCatalog,
+  IndicatorRepository,
   Logger,
+  ObservationRepository,
   ObservationSource,
+  ReferenceData,
+  ReferenceDataSource,
+  RunDetails,
+  RunRepository,
+  SimilarAreas,
+  StatsRepository,
+  UpsertReport,
 } from "./ports";
-export { MissingSimilarityDataError, SourceUnavailableError } from "./errors";
+export {
+  BlockingRevisionError,
+  InvalidRunTransitionError,
+  MissingSimilarityDataError,
+  RunNotFoundError,
+  SourceUnavailableError,
+} from "./errors";
 export { VerifyIndicators } from "./use-cases/verify-indicators";
 export type { VerifyIndicatorsReport } from "./use-cases/verify-indicators";
 export { CollectObservations } from "./use-cases/collect-observations";
 export type { IndicatorCollection } from "./use-cases/collect-observations";
 export { ComputeStats } from "./use-cases/compute-stats";
+export type { ComputedStats } from "./use-cases/compute-stats";
+export { SyncReferenceData } from "./use-cases/sync-reference-data";
+export { IngestObservations } from "./use-cases/ingest-observations";
+export type { IngestReport } from "./use-cases/ingest-observations";
+export { ValidateRun } from "./use-cases/validate-run";
+export { PublishRun, RejectRun } from "./use-cases/publish-run";
+export { RunWeeklyUpdate } from "./use-cases/run-weekly-update";
+export type { RunWeeklyUpdateDependencies } from "./use-cases/run-weekly-update";

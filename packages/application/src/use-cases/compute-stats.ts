@@ -1,7 +1,6 @@
 import {
   GDP_PER_CAPITA_INDICATOR_ID,
   POPULATION_INDICATOR_ID,
-  STALE_AFTER_YEARS,
   computeIndicatorStats,
   computeSimilar,
   findLatestValue,
@@ -10,28 +9,32 @@ import {
 import type { AreaCode, IndicatorStat, Observation, SimilarityProfile } from "@merid/domain";
 
 import { MissingSimilarityDataError } from "../errors";
-import type { BordersSource, Clock, CountrySource, Logger } from "../ports";
+import type { Clock, Logger, ReferenceDataSource, SimilarAreas } from "../ports";
 import type { IndicatorCollection } from "./collect-observations";
+
+export type ComputedStats = {
+  stats: IndicatorStat[];
+  similarAreas: SimilarAreas;
+};
 
 export class ComputeStats {
   constructor(
-    private readonly countries: CountrySource,
-    private readonly borders: BordersSource,
+    private readonly reference: ReferenceDataSource,
     private readonly clock: Clock,
     private readonly logger: Logger,
   ) {}
 
-  async execute(collections: ReadonlyArray<IndicatorCollection>): Promise<IndicatorStat[]> {
-    const [areas, landBorders] = await Promise.all([
-      this.countries.fetchAreas(),
-      this.borders.fetchBorders(),
-    ]);
+  async execute(collections: ReadonlyArray<IndicatorCollection>): Promise<ComputedStats> {
+    const { areas, landBorders } = await this.reference.load();
     const currentYear = this.clock.now().getUTCFullYear();
 
-    const profiles = this.buildProfiles(collections, currentYear);
+    const countryCodes = new Set(
+      areas.filter((area) => area.type === "country").map((area) => area.code),
+    );
+    const profiles = this.buildProfiles(collections, countryCodes, currentYear);
     const similarAreas = computeSimilar(profiles, landBorders);
 
-    return collections
+    const stats = collections
       .filter((collection) => collection.isPublishable)
       .flatMap((collection) => {
         this.logger.info("Computing stats", { indicatorId: collection.indicator.id });
@@ -45,10 +48,13 @@ export class ComputeStats {
           currentYear,
         });
       });
+
+    return { stats, similarAreas };
   }
 
   private buildProfiles(
     collections: ReadonlyArray<IndicatorCollection>,
+    countryCodes: ReadonlySet<AreaCode>,
     currentYear: number,
   ): SimilarityProfile[] {
     const gdpByArea = this.collectRecentValues(
@@ -64,8 +70,9 @@ export class ComputeStats {
 
     return [...gdpByArea].flatMap(([areaCode, gdpPerCapita]) => {
       const population = populationByArea.get(areaCode);
+      const isCountry = countryCodes.has(areaCode);
 
-      return population === undefined ? [] : [{ areaCode, gdpPerCapita, population }];
+      return population === undefined || !isCountry ? [] : [{ areaCode, gdpPerCapita, population }];
     });
   }
 
@@ -89,8 +96,7 @@ function recentValuesByArea(
 
   for (const [areaCode, series] of groupByArea(observations)) {
     const latest = findLatestValue(series, currentYear);
-    if (latest && currentYear - latest.year <= STALE_AFTER_YEARS)
-      values.set(areaCode, latest.value);
+    if (latest && !latest.isStale) values.set(areaCode, latest.value);
   }
 
   return values;

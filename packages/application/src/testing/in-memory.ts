@@ -1,0 +1,192 @@
+import { toAreaCode } from "@merid/domain";
+import type {
+  Area,
+  AreaCode,
+  IndicatorId,
+  IndicatorStat,
+  LandBorders,
+  Observation,
+  Revision,
+  RunId,
+  RunSummary,
+} from "@merid/domain";
+
+import type {
+  AreaRepository,
+  Clock,
+  IndicatorRepository,
+  Logger,
+  ObservationRepository,
+  ReferenceData,
+  ReferenceDataSource,
+  RunDetails,
+  RunRepository,
+  SimilarAreas,
+  StatsRepository,
+  UpsertReport,
+} from "../ports";
+
+export const silentLogger: Logger = { info: () => {}, warn: () => {}, error: () => {} };
+
+export function fixedClock(isoDate = "2026-11-24T00:00:00Z"): Clock {
+  return { now: () => new Date(isoDate) };
+}
+
+export function makeArea(code: string, type: Area["type"] = "country"): Area {
+  return {
+    code: toAreaCode(code),
+    iso2: undefined,
+    name: code,
+    type,
+    regionCode: undefined,
+    incomeCode: undefined,
+    capital: undefined,
+  };
+}
+
+export class InMemoryReferenceData implements ReferenceDataSource {
+  constructor(private readonly data: ReferenceData = { areas: [], landBorders: new Map() }) {}
+
+  load(): Promise<ReferenceData> {
+    return Promise.resolve(this.data);
+  }
+}
+
+type StoredRun = RunSummary & { details?: RunDetails; error?: string };
+
+export class InMemoryRunRepository implements RunRepository {
+  readonly runs = new Map<string, StoredRun>();
+  private counter = 0;
+
+  start(): Promise<RunId> {
+    this.counter += 1;
+    const id = `run-${this.counter}` as RunId;
+    this.runs.set(id, { id, status: "running" });
+
+    return Promise.resolve(id);
+  }
+
+  find(runId: RunId): Promise<RunSummary | undefined> {
+    return Promise.resolve(this.runs.get(runId));
+  }
+
+  findLastPublished(): Promise<RunId | undefined> {
+    const published = [...this.runs.values()].filter((run) => run.status === "published");
+
+    return Promise.resolve(published.at(-1)?.id);
+  }
+
+  markStaged(runId: RunId, details: RunDetails): Promise<void> {
+    this.update(runId, { status: "staged", details });
+
+    return Promise.resolve();
+  }
+
+  markFailed(runId: RunId, error: string): Promise<void> {
+    this.update(runId, { status: "failed", error });
+
+    return Promise.resolve();
+  }
+
+  publish(runId: RunId): Promise<void> {
+    for (const run of this.runs.values()) {
+      if (run.status === "staged" && run.id !== runId) run.status = "superseded";
+    }
+    this.update(runId, { status: "published" });
+
+    return Promise.resolve();
+  }
+
+  reject(runId: RunId): Promise<void> {
+    this.update(runId, { status: "rejected" });
+
+    return Promise.resolve();
+  }
+
+  private update(runId: RunId, changes: Partial<StoredRun>): void {
+    const run = this.runs.get(runId);
+    if (run) Object.assign(run, changes);
+  }
+}
+
+export class InMemoryAreaRepository implements AreaRepository {
+  areas: Area[] = [];
+  landBorders: LandBorders = new Map();
+
+  saveAll(areas: ReadonlyArray<Area>, landBorders: LandBorders): Promise<void> {
+    this.areas = [...areas];
+    this.landBorders = landBorders;
+
+    return Promise.resolve();
+  }
+
+  findAll(): Promise<Area[]> {
+    return Promise.resolve(this.areas);
+  }
+
+  findLandBorders(): Promise<LandBorders> {
+    return Promise.resolve(this.landBorders);
+  }
+}
+
+export class InMemoryIndicatorRepository implements IndicatorRepository {
+  savedIds: string[] = [];
+
+  saveDefinitions(indicators: ReadonlyArray<{ id: IndicatorId }>): Promise<void> {
+    this.savedIds = indicators.map((indicator) => indicator.id);
+
+    return Promise.resolve();
+  }
+}
+
+export class InMemoryObservationRepository implements ObservationRepository {
+  private readonly values = new Map<string, number>();
+
+  upsertMany(
+    _runId: RunId,
+    indicatorId: IndicatorId,
+    observations: ReadonlyArray<Observation>,
+  ): Promise<UpsertReport> {
+    const revisions: Revision[] = [];
+    let inserted = 0;
+
+    for (const observation of observations) {
+      const key = `${indicatorId}:${observation.areaCode}:${observation.year}`;
+      const previous = this.values.get(key);
+
+      if (previous === undefined) inserted += 1;
+      else if (previous !== observation.value) {
+        revisions.push({
+          indicatorId,
+          areaCode: observation.areaCode,
+          year: observation.year,
+          oldValue: previous,
+          newValue: observation.value,
+        });
+      }
+      this.values.set(key, observation.value);
+    }
+
+    return Promise.resolve({ inserted, revisions });
+  }
+}
+
+export class InMemoryStatsRepository implements StatsRepository {
+  readonly saved = new Map<string, IndicatorStat[]>();
+  savedSimilarAreas: SimilarAreas = new Map<AreaCode, ReadonlyArray<AreaCode>>();
+
+  save(
+    runId: RunId,
+    stats: ReadonlyArray<IndicatorStat>,
+    similarAreas: SimilarAreas,
+  ): Promise<void> {
+    this.saved.set(runId, [...stats]);
+    this.savedSimilarAreas = similarAreas;
+
+    return Promise.resolve();
+  }
+
+  findByRun(runId: RunId): Promise<IndicatorStat[]> {
+    return Promise.resolve(this.saved.get(runId) ?? []);
+  }
+}

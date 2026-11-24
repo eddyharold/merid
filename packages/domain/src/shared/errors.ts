@@ -13,3 +13,11 @@ export class InvalidIso3Error extends Error {
     super(`Invalid ISO3 code: "${value}"`);
   }
 }
+
+export class InvalidRunIdError extends Error {
+  override readonly name = "InvalidRunIdError";
+
+  constructor(value: string) {
+    super(`Invalid run id: "${value}"`);
+  }
+}

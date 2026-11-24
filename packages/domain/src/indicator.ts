@@ -31,6 +31,11 @@ export const THEME_IDS = [
 ] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
+export type ValueRange = {
+  min: number;
+  max: number;
+};
+
 export type Indicator = {
   id: IndicatorId;
   data360Id: string;
@@ -42,6 +47,7 @@ export type Indicator = {
   weight: number;
   thresholds: ReadonlyArray<number>;
   minCoverage: number;
+  range: ValueRange | undefined;
   ageCode: string;
   sexCode: string;
   urbanisationCode: string;

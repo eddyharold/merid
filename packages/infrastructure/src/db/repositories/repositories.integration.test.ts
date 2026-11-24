@@ -1,0 +1,207 @@
+import { INDICATORS, toAreaCode } from "@merid/domain";
+import type { Area, IndicatorStat, Observation } from "@merid/domain";
+import { sql } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { createDatabase, runMigrations } from "../client";
+import type { DatabaseConnection } from "../client";
+import { DrizzleAreaRepository } from "./drizzle-area-repository";
+import { DrizzleIndicatorRepository } from "./drizzle-indicator-repository";
+import { DrizzleObservationRepository } from "./drizzle-observation-repository";
+import { DrizzleRunRepository } from "./drizzle-run-repository";
+import { DrizzleStatsRepository } from "./drizzle-stats-repository";
+
+const databaseUrl = process.env.DATABASE_URL_TEST;
+const code = toAreaCode;
+
+function makeArea(areaCode: string, overrides: Partial<Area> = {}): Area {
+  return {
+    code: code(areaCode),
+    iso2: undefined,
+    name: areaCode,
+    type: "country",
+    regionCode: undefined,
+    incomeCode: undefined,
+    capital: undefined,
+    ...overrides,
+  };
+}
+
+function findIndicator(id: string) {
+  const indicator = INDICATORS.find((candidate) => candidate.id === id);
+  if (!indicator) throw new Error(`Unknown indicator in test: ${id}`);
+
+  return indicator;
+}
+
+describe.skipIf(!databaseUrl)("Dépôts Drizzle (Postgres)", () => {
+  let connection: DatabaseConnection;
+  const lifeExpectancy = findIndicator("SP.DYN.LE00.IN");
+
+  beforeAll(async () => {
+    connection = createDatabase(databaseUrl ?? "");
+    await runMigrations(connection.db);
+  });
+
+  beforeEach(async () => {
+    await connection.db.execute(sql`
+      TRUNCATE areas, borders, indicators, source_databases, themes, ingestion_runs,
+        observations, observation_revisions, indicator_stats, similar_areas, news_items,
+        social_posts CASCADE
+    `);
+    await new DrizzleAreaRepository(connection.db).saveAll(
+      [makeArea("SSF", { type: "region" }), makeArea("AAA"), makeArea("BBB")],
+      new Map(),
+    );
+    await new DrizzleIndicatorRepository(connection.db).saveDefinitions([lifeExpectancy]);
+  });
+
+  afterAll(async () => {
+    await connection.close();
+  });
+
+  describe("DrizzleAreaRepository", () => {
+    it("enregistre les zones et les frontières, et les relit à l'identique", async () => {
+      const repository = new DrizzleAreaRepository(connection.db);
+      const dakar = { latitude: 14.7, longitude: -17.4 };
+      const areas = [
+        makeArea("SSF", { type: "region" }),
+        makeArea("SEN", { iso2: "SN", regionCode: code("SSF"), capital: dakar }),
+        makeArea("GMB", { regionCode: code("ZZZ") }),
+      ];
+
+      await repository.saveAll(areas, new Map([[code("SEN"), [code("GMB")]]]));
+
+      const saved = await repository.findAll();
+      expect(saved.find((area) => area.code === "SEN")).toEqual(areas[1]);
+      expect(saved.find((area) => area.code === "GMB")?.regionCode).toBeUndefined();
+      expect((await repository.findLandBorders()).get(code("SEN"))).toEqual(["GMB"]);
+    });
+
+    it("peut être rejoué sans doublon", async () => {
+      const repository = new DrizzleAreaRepository(connection.db);
+      const areas = [makeArea("SEN")];
+
+      await repository.saveAll(areas, new Map());
+      await repository.saveAll(areas, new Map());
+
+      const saved = await repository.findAll();
+      expect(saved.filter((area) => area.code === "SEN")).toHaveLength(1);
+    });
+  });
+
+  describe("DrizzleObservationRepository", () => {
+    const makeObservation = (areaCode: string, year: number, value: number): Observation => ({
+      indicatorId: lifeExpectancy.id,
+      areaCode: code(areaCode),
+      year,
+      value,
+      status: "A",
+    });
+
+    it("insère les nouvelles valeurs, ignore les inchangées et journalise les révisions", async () => {
+      const runs = new DrizzleRunRepository(connection.db);
+      const repository = new DrizzleObservationRepository(connection.db);
+      const firstRun = await runs.start();
+      const secondRun = await runs.start();
+
+      const first = await repository.upsertMany(firstRun, lifeExpectancy.id, [
+        makeObservation("AAA", 2023, 60),
+        makeObservation("BBB", 2023, 70),
+      ]);
+      const second = await repository.upsertMany(secondRun, lifeExpectancy.id, [
+        makeObservation("AAA", 2023, 60),
+        makeObservation("BBB", 2023, 71),
+        makeObservation("BBB", 2024, 72),
+      ]);
+
+      expect(first).toEqual({ inserted: 2, revisions: [] });
+      expect(second.inserted).toBe(1);
+      expect(second.revisions).toEqual([
+        {
+          indicatorId: lifeExpectancy.id,
+          areaCode: "BBB",
+          year: 2023,
+          oldValue: 70,
+          newValue: 71,
+        },
+      ]);
+    });
+
+    it("garde la valeur révisée et le run qui l'a écrite", async () => {
+      const runs = new DrizzleRunRepository(connection.db);
+      const repository = new DrizzleObservationRepository(connection.db);
+      const firstRun = await runs.start();
+      const secondRun = await runs.start();
+      await repository.upsertMany(firstRun, lifeExpectancy.id, [makeObservation("AAA", 2023, 60)]);
+
+      await repository.upsertMany(secondRun, lifeExpectancy.id, [makeObservation("AAA", 2023, 61)]);
+
+      const result = await connection.db.execute(
+        sql`SELECT value, last_run_id FROM observations WHERE area_code = 'AAA'`,
+      );
+      expect(result.rows).toEqual([{ value: 61, last_run_id: secondRun }]);
+    });
+  });
+
+  describe("DrizzleRunRepository", () => {
+    it("suit le cycle de vie d'un run et remplace l'ancien run en attente à la publication", async () => {
+      const runs = new DrizzleRunRepository(connection.db);
+      const first = await runs.start();
+      const second = await runs.start();
+      const details = { rowsFetched: 10, rowsChanged: 4, warnings: ["x"] };
+      await runs.markStaged(first, details);
+      await runs.markStaged(second, details);
+
+      await runs.publish(second, new Date("2026-11-24T03:00:00Z"));
+
+      expect((await runs.find(second))?.status).toBe("published");
+      expect((await runs.find(first))?.status).toBe("superseded");
+      expect(await runs.findLastPublished()).toBe(second);
+    });
+
+    it("marque un run en échec avec son erreur", async () => {
+      const runs = new DrizzleRunRepository(connection.db);
+      const runId = await runs.start();
+
+      await runs.markFailed(runId, "boom");
+
+      expect((await runs.find(runId))?.status).toBe("failed");
+      expect(await runs.findLastPublished()).toBeUndefined();
+    });
+  });
+
+  describe("DrizzleStatsRepository", () => {
+    it("enregistre et relit les statistiques, en conservant les valeurs absentes", async () => {
+      const runs = new DrizzleRunRepository(connection.db);
+      const repository = new DrizzleStatsRepository(connection.db);
+      const runId = await runs.start();
+      const stat: IndicatorStat = {
+        indicatorId: lifeExpectancy.id,
+        areaCode: code("AAA"),
+        latestYear: 2024,
+        latestValue: 61.5,
+        isStale: false,
+        rank: 2,
+        rankTotal: 2,
+        regionRank: undefined,
+        change1y: 0.3,
+        change5y: undefined,
+        change10y: 4.2,
+        changeKind: "percent",
+        groupWorld: 73,
+        groupRegion: undefined,
+        groupIncome: 69,
+        groupNeighbors: undefined,
+        groupSimilar: 65,
+        neighborsBehind: 1,
+        neighborsTotal: 2,
+        isRecord: true,
+      };
+
+      await repository.save(runId, [stat], new Map([[code("AAA"), [code("BBB")]]]));
+
+      expect(await repository.findByRun(runId)).toEqual([stat]);
+    });
+  });
+});
