@@ -60,8 +60,8 @@ export { RunWeeklyUpdate } from "./use-cases/run-weekly-update";
 export type { RunWeeklyUpdateDependencies } from "./use-cases/run-weekly-update";
 export type { SnapshotReader } from "./ports";
 export { GetHomeOverview, FEATURED_INDICATOR_ID } from "./use-cases/get-home-overview";
+export type { Change } from "./use-cases/country-records";
 export type {
-  Change,
   HomeCard,
   HomeCountry,
   HomeFeatured,
@@ -69,3 +69,5 @@ export type {
   HomeProgress,
   HomeTableRow,
 } from "./use-cases/get-home-overview";
+export { GetIndicatorsOverview } from "./use-cases/get-indicators-overview";
+export type { IndicatorOverviewRow, IndicatorsOverview } from "./use-cases/get-indicators-overview";

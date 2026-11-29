@@ -1,8 +1,15 @@
-import { median } from "@merid/domain";
-import type { AreaCode, ChangeKind, Direction, IndicatorId, ThemeId, Unit } from "@merid/domain";
+import type { AreaCode, Direction, IndicatorId, ThemeId, Unit } from "@merid/domain";
 
 import type { SnapshotReader } from "../ports";
-import type { CountryIndicatorEntry, SnapshotArea, SnapshotIndicator } from "../snapshot/types";
+import {
+  isFavorable,
+  loadCountryRecords,
+  medianChange,
+  medianSeries,
+  toChange,
+} from "./country-records";
+import type { Change, CountryRecord } from "./country-records";
+import type { SnapshotIndicator } from "../snapshot/types";
 
 export const FEATURED_INDICATOR_ID = "SP.DYN.LE00.IN";
 export const HOME_CARD_INDICATOR_IDS = [
@@ -20,9 +27,6 @@ const TABLE_ROWS = 8;
 const PROGRESS_ROWS = 7;
 const CARD_ROWS = 3;
 const SPARK_YEARS = 10;
-const PERCENT_FACTOR = 100;
-
-export type Change = { value: number; kind: ChangeKind };
 
 export type HomeCountry = { code: AreaCode; iso2: string | undefined; name: string };
 
@@ -85,12 +89,6 @@ export type HomeOverview = {
   }>;
 };
 
-type CountryRecord = {
-  country: HomeCountry;
-  regionName: string | undefined;
-  entries: Readonly<Record<string, CountryIndicatorEntry>>;
-};
-
 export class GetHomeOverview {
   constructor(private readonly reader: SnapshotReader) {}
 
@@ -100,7 +98,7 @@ export class GetHomeOverview {
       this.reader.areas(),
       this.reader.news(),
     ]);
-    const records = await this.loadCountryRecords(areas);
+    const records = await loadCountryRecords(this.reader, areas);
     const indicatorsById = new Map<string, SnapshotIndicator>(
       meta.indicators.map((indicator) => [indicator.id, indicator]),
     );
@@ -126,35 +124,6 @@ export class GetHomeOverview {
         : { ranking: [], progress: [], newData: [] },
     };
   }
-
-  private async loadCountryRecords(areas: ReadonlyArray<SnapshotArea>): Promise<CountryRecord[]> {
-    const namesByCode = new Map(areas.map((area) => [area.code, area.name]));
-    const countries = areas.filter((area) => area.type === "country");
-    const files = await Promise.all(countries.map((area) => this.reader.country(area.code)));
-
-    return countries.flatMap((area, index) => {
-      const file = files[index];
-      if (!file) return [];
-
-      return [
-        {
-          country: { code: area.code, iso2: area.iso2, name: area.name },
-          regionName: area.regionCode ? namesByCode.get(area.regionCode) : undefined,
-          entries: file.indicators,
-        },
-      ];
-    });
-  }
-}
-
-function toChange(value: number | undefined, kind: ChangeKind | undefined): Change | undefined {
-  return value === undefined || kind === undefined ? undefined : { value, kind };
-}
-
-function isFavorable(direction: Direction, change: number): boolean {
-  if (direction === "neutral") return false;
-
-  return direction === "higher_better" ? change > 0 : change < 0;
 }
 
 function buildFeatured(
@@ -182,34 +151,6 @@ function buildFeatured(
     rankedCount,
     series,
   };
-}
-
-function medianChange(unit: Unit, before: number, after: number): Change | undefined {
-  if (unit === "percent") return { value: after - before, kind: "points" };
-  if (before === 0) return undefined;
-
-  return { value: ((after - before) / Math.abs(before)) * PERCENT_FACTOR, kind: "percent" };
-}
-
-function medianSeries(
-  indicatorId: IndicatorId,
-  records: ReadonlyArray<CountryRecord>,
-): (readonly [number, number])[] {
-  const valuesByYear = new Map<number, number[]>();
-
-  for (const record of records) {
-    for (const [year, value] of record.entries[indicatorId]?.series ?? []) {
-      valuesByYear.set(year, [...(valuesByYear.get(year) ?? []), value]);
-    }
-  }
-
-  return [...valuesByYear.entries()]
-    .toSorted(([left], [right]) => left - right)
-    .flatMap(([year, values]) => {
-      const middle = median(values);
-
-      return middle === undefined ? [] : [[year, middle] as const];
-    });
 }
 
 function buildProgress(
