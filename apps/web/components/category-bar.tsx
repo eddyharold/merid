@@ -20,9 +20,11 @@ export async function CategoryBar() {
           <TrendingUp className="size-4" aria-hidden="true" />
           {t("categories.trending")}
         </Link>
+
         <Link href="/" className={itemClass}>
           {t("categories.records")}
         </Link>
+
         <Link href="/" className={itemClass}>
           {t("categories.newcomers")}
         </Link>

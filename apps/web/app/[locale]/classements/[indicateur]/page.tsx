@@ -6,10 +6,11 @@ import { notFound } from "next/navigation";
 import type { IndicatorRanking } from "@merid/application";
 import type { Unit } from "@merid/domain";
 
-import { buttonClass, iconButtonClass, wrapClass } from "@/components/button-classes";
+import { wrapClass } from "@/components/button-classes";
 import { DistributionChart } from "@/components/distribution-chart";
 import { Flag } from "@/components/flag";
 import { GainsCard } from "@/components/gains-card";
+import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/page-shell";
 import { RankingTable } from "@/components/ranking-table";
 import { Separator } from "@/components/separator";
@@ -70,10 +71,12 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
   if (!ranking) notFound();
 
   const display = new Intl.DisplayNames([locale], { type: "region" });
+
   const unitLabels = Object.fromEntries(UNITS.map((unit) => [unit, t(`units.${unit}`)])) as Record<
     Unit,
     string
   >;
+
   const labels = {
     unitLabels,
     pointsLabel: t("trend.points"),
@@ -90,13 +93,16 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
     unfav: t("trend.unfavorable"),
     flat: t("trend.neutral"),
   };
+
   const { indicator } = ranking;
   const name = t(`indicators.${toMessageKey(indicator.id)}`);
   const format = (value: number) =>
     joinValue(formatValue(value, indicator.unit, indicator.decimals, locale, unitLabels));
   const number = new Intl.NumberFormat(locale);
+
   const rows = buildRankingRows(ranking, locale, labels);
   const distribution = buildDistribution(ranking, locale, labels);
+
   const medianChange =
     ranking.medianChange5y &&
     formatChange(
@@ -106,11 +112,14 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
       locale,
       t("trend.points"),
     );
+
   const gains = {
     "5": buildGains(ranking, "change5y", locale, labels),
     "10": buildGains(ranking, "change10y", locale, labels),
   };
+
   const counts = Array.from({ length: rows.length + 1 }, (_, count) => String(count));
+
   const nextRun = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
@@ -149,15 +158,17 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
               </p>
             </div>
 
-            <button type="button" className={iconButtonClass} aria-label={t("ranking.addToList")}>
+            <Button variant="outline" size="icon" aria-label={t("ranking.addToList")}>
               <Star className="size-4" aria-hidden="true" />
-            </button>
-            <button type="button" className={iconButtonClass} aria-label={t("ranking.share")}>
+            </Button>
+
+            <Button variant="outline" size="icon" aria-label={t("ranking.share")}>
               <Share className="size-4" aria-hidden="true" />
-            </button>
-            <Link href="/" className={buttonClass}>
-              {t("ranking.compare")}
-            </Link>
+            </Button>
+
+            <Button asChild variant="outline" className="px-3.5 font-semibold">
+              <Link href="/">{t("ranking.compare")}</Link>
+            </Button>
           </div>
 
           <dl className="mt-5 grid grid-cols-2 rounded-lg border border-border bg-surface lg:grid-cols-4">
@@ -167,6 +178,7 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
                 <span className="font-mono text-xl font-semibold leading-7">
                   {ranking.worldValue === undefined ? "n.d." : format(ranking.worldValue)}
                 </span>
+
                 <span className="text-xs text-foreground-3">
                   {t("ranking.kpiSub.year", { year: ranking.year })}
                 </span>
@@ -179,6 +191,7 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
                 <span className="font-mono text-xl font-semibold leading-7">
                   {ranking.medianValue === undefined ? "n.d." : format(ranking.medianValue)}
                 </span>
+
                 {medianChange && <Trend change={medianChange} labels={trendLabels} />}
                 <span className="text-xs text-foreground-3">
                   {t("ranking.kpiSub.overFiveYears")}
@@ -192,6 +205,7 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
                 <span className="font-mono text-xl font-semibold leading-7">
                   {number.format(ranking.topCount)}
                 </span>
+
                 {ranking.topValue !== undefined && (
                   <span className="text-xs text-foreground-3">
                     {t("ranking.kpiSub.tiedAt", { value: format(ranking.topValue) })}
@@ -206,6 +220,7 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
                 <span className="font-mono text-xl font-semibold leading-7">
                   {number.format(rows.length)}
                 </span>
+
                 <span className="text-xs text-foreground-3">
                   {t("ranking.kpiSub.ofTotal", { total: number.format(ranking.countryCount) })}
                 </span>
@@ -322,6 +337,7 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
                 <p className="mt-1 text-caption text-foreground-2">
                   {t("ranking.next.text", { date: nextRun })}
                 </p>
+
                 <p className="mt-2 text-xs text-foreground-3">
                   {t("ranking.next.coverage", {
                     covered: number.format(rows.length),
@@ -369,6 +385,7 @@ async function RecordsCard({
               <span className="block truncate text-caption font-semibold">
                 {labels.countryName(record.country.iso2, record.country.name)}
               </span>
+
               <span className="block truncate font-mono text-xs text-foreground-3">
                 {format(record.value)}
                 <Separator />

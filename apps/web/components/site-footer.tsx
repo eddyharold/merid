@@ -18,12 +18,15 @@ export async function SiteFooter() {
           <Link href="/" className={linkClass}>
             {t("method")}
           </Link>
+
           <Link href="/" className={linkClass}>
             {t("settings")}
           </Link>
+
           <Link href="/" className={linkClass}>
             {t("rss")}
           </Link>
+
           <a href={SOURCE_CODE_URL} rel="noreferrer" className={linkClass}>
             {t("source")}
           </a>

@@ -83,8 +83,7 @@ const COVERAGE_FILTERS: ReadonlyArray<CoverageFilter> = ["all", "wide", "medium"
 const SORT_KEYS: ReadonlyArray<SortKey> = ["theme", "name", "coverage", "year"];
 const WIDE_COVERAGE = 150;
 const MEDIUM_COVERAGE = 100;
-const selectTriggerClass =
-  "gap-2 border-border-strong bg-surface px-3 text-foreground data-[size=default]:h-10";
+const selectTriggerClass = "gap-2 border-border-strong bg-surface px-3 text-foreground";
 const HEAD = "text-sm font-semibold text-foreground-3";
 const END = { headerClassName: `${HEAD} justify-end text-end`, cellClassName: "text-end" };
 const chipClass =
@@ -173,9 +172,11 @@ export function IndicatorsExplorer({
                 className="size-4 text-foreground-3 transition-transform in-aria-[expanded=false]:-rotate-90 rtl:in-aria-[expanded=false]:rotate-90"
                 aria-hidden="true"
               />
+
               <span className="text-foreground-2">
                 <ThemeIcon themeId={group.themeId} />
               </span>
+
               <span className=" font-semibold">{group.name}</span>
               <span className="text-sm text-foreground-3">{group.count}</span>
             </button>
@@ -323,18 +324,19 @@ export function IndicatorsExplorer({
               className="pointer-events-none absolute inset-s-3 top-1/2 size-4 -translate-y-1/2"
               aria-hidden="true"
             />
+
             <span className="sr-only">{labels.searchLabel}</span>
             <Input
               type="search"
               value={query}
               placeholder={labels.searchPlaceholder}
               onChange={(event) => setQuery(event.target.value)}
-              className="h-10 border-border-strong bg-surface ps-9 text-foreground focus-visible:border-transparent focus-visible:ring-2"
+              className="border-border-strong bg-surface ps-9 text-foreground focus-visible:border-transparent focus-visible:ring-2"
             />
           </label>
 
           <div
-            className="inline-flex h-10 flex-none items-center gap-0.5 rounded-lg border border-border p-1.25"
+            className="inline-flex h-9 flex-none items-center gap-0.5 rounded-lg border border-border p-1.25"
             role="group"
             aria-label={labels.directionLabel}
           >
@@ -419,6 +421,7 @@ export function IndicatorsExplorer({
         <span className="flex items-center text-caption">
           <b>{labels.resultsText[String(visibleRows.length)]}</b>
         </span>
+
         <span className="text-xs font-medium text-foreground-3">{labels.coverageNote}</span>
       </div>
 

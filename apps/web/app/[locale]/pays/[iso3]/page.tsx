@@ -7,10 +7,11 @@ import type { CountryProfile } from "@merid/application";
 import { THEME_IDS } from "@merid/domain";
 import type { ThemeId, Unit } from "@merid/domain";
 
-import { buttonClass, iconButtonClass, wrapClass } from "@/components/button-classes";
+import { wrapClass } from "@/components/button-classes";
 import { CountryIndicators } from "@/components/country-indicators";
 import { CountryOverview } from "@/components/country-overview";
 import { Flag } from "@/components/flag";
+import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/page-shell";
 import { Separator } from "@/components/separator";
 import { Link } from "@/i18n/navigation";
@@ -59,6 +60,7 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
       return fallback;
     }
   };
+
   const unitLabels = Object.fromEntries(UNITS.map((unit) => [unit, t(`units.${unit}`)])) as Record<
     Unit,
     string
@@ -68,6 +70,7 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
     unfav: t("trend.unfavorable"),
     flat: t("trend.neutral"),
   };
+
   const name = countryName(profile.country.iso2, profile.country.name);
   const labels = {
     unitLabels,
@@ -87,15 +90,18 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
     regionLabel: profile.regionName ?? t("country.groups.region"),
     incomeLabel: profile.incomeName ?? t("country.groups.income"),
   };
+
   const keyViews = buildKeyViews(profile, name, locale, labels);
   const rows = buildIndicatorRows(profile, locale, labels);
   const themeIds = THEME_IDS.filter((id) => rows.some((row) => row.themeId === id));
+
   const scoreTexts: Record<string, string> = {};
   for (let scored = 1; scored <= rows.length; scored += 1) {
     for (let better = 0; better <= scored; better += 1) {
       scoreTexts[`${better}:${scored}`] = t("country.list.score", { better, scored });
     }
   }
+
   const newsItems = profile.news.map(({ item, neighborName, regionName }) => {
     const indicator = profile.indicators.find(
       (candidate) => candidate.indicatorId === item.indicatorId,
@@ -161,15 +167,17 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
               </p>
             </div>
 
-            <button type="button" className={iconButtonClass} aria-label={t("country.addToList")}>
+            <Button variant="outline" size="icon" aria-label={t("country.addToList")}>
               <Star className="size-4" aria-hidden="true" />
-            </button>
-            <button type="button" className={iconButtonClass} aria-label={t("country.share")}>
+            </Button>
+
+            <Button variant="outline" size="icon" aria-label={t("country.share")}>
               <Share className="size-4" aria-hidden="true" />
-            </button>
-            <Link href="/" className={buttonClass}>
-              {t("country.compare")}
-            </Link>
+            </Button>
+
+            <Button asChild variant="outline">
+              <Link href="/">{t("country.compare")}</Link>
+            </Button>
           </div>
 
           <div className="mt-2 grid items-start gap-8 lg:grid-cols-hero">
@@ -190,10 +198,6 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
                 }}
               />
 
-              <h2 className="mt-8 mb-3 text-xl font-semibold leading-7 tracking-tight">
-                {t("country.list.title")}
-              </h2>
-
               <CountryIndicators
                 rows={rows}
                 themeIds={themeIds}
@@ -206,6 +210,7 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
                 scoreTexts={scoreTexts}
                 trendLabels={trendLabels}
                 labels={{
+                  title: t("country.list.title"),
                   sortLabel: t("country.list.sortLabel"),
                   sorts: {
                     theme: t("country.list.sorts.theme"),
@@ -239,6 +244,7 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
                       <span className="rounded-sm bg-muted px-1.5 py-0.5 text-micro font-semibold uppercase tracking-wider text-foreground-2">
                         {item.badge}
                       </span>
+
                       <p className="mt-1.5 text-caption">{item.text}</p>
                     </li>
                   ))}
@@ -304,6 +310,7 @@ async function SimilarCard({
               <span className="truncate text-caption font-semibold">
                 {(country.iso2 ? display.of(country.iso2) : undefined) ?? country.name}
               </span>
+
               {gdpPerCapita !== undefined && (
                 <span className="font-mono text-caption text-foreground-2">
                   {joinValue(formatValue(gdpPerCapita, "usd_ppp", 0, locale, unitLabels))}

@@ -1,13 +1,9 @@
 import { Globe, Info, Menu, Search, Star } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import {
-  buttonClass,
-  iconButtonClass,
-  primaryButtonClass,
-  wrapClass,
-} from "@/components/button-classes";
+import { wrapClass } from "@/components/button-classes";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import type { Locale } from "@/i18n/routing";
@@ -41,18 +37,21 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
           <Link href="/" className={navLinkClass}>
             {t("countries")}
           </Link>
+
           <Link href="/indicateurs" className={navLinkClass}>
             {t("indicators")}
           </Link>
+
           <Link href="/" className={navLinkClass}>
             {t("compare")}
           </Link>
+
           <Link href="/" className={navLinkClass}>
             {t("news")}
           </Link>
         </nav>
 
-        <div className="mx-auto hidden h-10 min-w-0 max-w-120 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap rounded-md bg-muted px-3 text-foreground-3 md:flex">
+        <div className="mx-auto hidden h-9 min-w-0 max-w-120 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap rounded-md bg-muted px-3 text-foreground-3 md:flex">
           <Search className="size-4 flex-none" aria-hidden="true" />
           {t("search")}
           <kbd className="ms-auto rounded border border-border-strong px-1.5 font-mono text-micro">
@@ -70,18 +69,23 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
           </Link>
 
           <ThemeToggle label={t("theme")} />
-          <Link href="/" locale={otherLocale} className={buttonClass} aria-label={t("language")}>
-            <Globe className="size-4" aria-hidden="true" />
-            {otherLocale.toUpperCase()}
-          </Link>
-          <Link href="/" className={`${primaryButtonClass} hidden sm:inline-flex`}>
-            <Star className="size-4" aria-hidden="true" />
-            {t("myList")}
-          </Link>
+          <Button asChild variant="outline" className="px-3.5 font-semibold">
+            <Link href="/" locale={otherLocale} aria-label={t("language")}>
+              <Globe className="size-4" aria-hidden="true" />
+              {otherLocale.toUpperCase()}
+            </Link>
+          </Button>
 
-          <button type="button" className={`${iconButtonClass} md:hidden`} aria-label={t("menu")}>
+          <Button asChild className="hidden px-3.5 font-semibold sm:inline-flex">
+            <Link href="/">
+              <Star className="size-4" aria-hidden="true" />
+              {t("myList")}
+            </Link>
+          </Button>
+
+          <Button variant="outline" size="icon" className="md:hidden" aria-label={t("menu")}>
             <Menu className="size-5" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       </div>
     </header>

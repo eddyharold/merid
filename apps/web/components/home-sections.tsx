@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import type { HomeCard, HomeFeatured, HomeProgress } from "@merid/application";
 import type { Unit } from "@merid/domain";
 
-import { iconButtonClass } from "@/components/button-classes";
+import { Button } from "@/components/ui/button";
 import { FeaturedChart } from "@/components/featured-chart";
 import { Flag } from "@/components/flag";
 import { Separator } from "@/components/separator";
@@ -97,12 +97,13 @@ export async function FeaturedCard({
           </p>
         </div>
 
-        <button type="button" className={iconButtonClass} aria-label={t("home.addToList")}>
+        <Button variant="outline" size="icon" aria-label={t("home.addToList")}>
           <Star className="size-4" aria-hidden="true" />
-        </button>
-        <button type="button" className={iconButtonClass} aria-label={t("home.share")}>
+        </Button>
+
+        <Button variant="outline" size="icon" aria-label={t("home.share")}>
           <Share className="size-4" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
 
       <div className="mt-3 flex flex-wrap items-baseline gap-3">
@@ -171,10 +172,12 @@ export async function ProgressCard({
                 <div className="truncate font-semibold">
                   {labels.countryName(item.country.iso2, item.country.name)}
                 </div>
+
                 <div className="truncate text-xs font-medium text-foreground-3">
                   {t(`indicators.${toMessageKey(item.indicatorId)}`)}
                 </div>
               </div>
+
               <Trend change={change} labels={labels.trendLabels} />
             </li>
           );
@@ -210,6 +213,7 @@ export async function IndicatorCards({
               <span className="flex size-10 flex-none items-center justify-center rounded-lg bg-muted text-foreground-2">
                 <ThemeIcon themeId={card.themeId} />
               </span>
+
               <h3 className="min-w-0 flex-1 text-caption font-semibold">
                 {t(`indicators.${toMessageKey(card.indicatorId)}`)}
               </h3>
@@ -232,6 +236,7 @@ export async function IndicatorCards({
                       strokeWidth={8}
                       strokeLinecap="round"
                     />
+
                     <path
                       d={GAUGE_PATH}
                       fill="none"
@@ -247,6 +252,7 @@ export async function IndicatorCards({
                     <div className="font-mono text-2xl font-semibold tracking-tight">
                       {fmt(card.worldValue ?? 0)}
                     </div>
+
                     <div className="text-xs font-medium text-foreground-3">
                       {t("home.worldAverage")}
                     </div>
@@ -284,9 +290,11 @@ export async function IndicatorCards({
                       <span className="truncate text-caption font-medium">
                         {labels.countryName(leader.country.iso2, leader.country.name)}
                       </span>
+
                       <span className="font-mono text-caption font-semibold tabular-nums">
                         {fmt(leader.value)}
                       </span>
+
                       {change ? <Trend change={change} labels={labels.trendLabels} /> : <span />}
                     </li>
                   );
@@ -298,6 +306,7 @@ export async function IndicatorCards({
               <span>
                 {t("home.footerTheme", { theme: t(`themes.${card.themeId}`), year: card.year })}
               </span>
+
               <span className="font-mono">
                 {t("home.countriesCount", { count: card.rankedCount })}
               </span>

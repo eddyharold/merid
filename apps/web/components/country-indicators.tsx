@@ -39,6 +39,7 @@ type Props = {
   scoreTexts: Readonly<Record<string, string>>;
   trendLabels: TrendLabels;
   labels: {
+    title: string;
     sortLabel: string;
     sorts: Record<Sort, string>;
     empty: string;
@@ -112,10 +113,12 @@ export function CountryIndicators({
                 className="size-4 text-foreground-3 transition-transform in-aria-[expanded=false]:-rotate-90 rtl:in-aria-[expanded=false]:rotate-90"
                 aria-hidden="true"
               />
+
               <span className="text-foreground-2">
                 <ThemeIcon themeId={group.themeId} />
               </span>
-              <span className="text-base font-semibold">{group.name}</span>
+
+              <span className="font-semibold">{group.name}</span>
               {group.score && <span className="text-sm text-foreground-3">{group.score}</span>}
             </button>
           );
@@ -124,7 +127,7 @@ export function CountryIndicators({
         if (!indicator) return null;
 
         return (
-          <Link href={indicator.href} className="block min-w-0 hover:underline">
+          <Link href={indicator.href} className="block min-w-0 hover:underline space-y-1">
             <span className="block truncate font-medium">{indicator.name}</span>
             <span className="block truncate text-xs text-foreground-3">
               {indicator.yearText}
@@ -141,7 +144,7 @@ export function CountryIndicators({
     },
     {
       id: "value",
-      size: 150,
+      size: 80,
       header: labels.columns.value,
       meta: END,
       cell: ({ row }) => {
@@ -158,7 +161,7 @@ export function CountryIndicators({
     },
     {
       id: "rank",
-      size: 80,
+      size: 40,
       header: labels.columns.rank,
       meta: END,
       cell: ({ row }) => {
@@ -169,21 +172,21 @@ export function CountryIndicators({
     },
     {
       id: "oneYear",
-      size: 110,
+      size: 50,
       header: labels.columns.oneYear,
       meta: END,
       cell: ({ row }) => row.original.indicator && trend(row.original.indicator.change1y),
     },
     {
       id: "fiveYears",
-      size: 110,
+      size: 50,
       header: labels.columns.fiveYears,
       meta: END,
       cell: ({ row }) => row.original.indicator && trend(row.original.indicator.change5y),
     },
     {
       id: "tenYears",
-      size: 110,
+      size: 50,
       header: labels.columns.tenYears,
       meta: END,
       cell: ({ row }) => row.original.indicator && trend(row.original.indicator.change10y),
@@ -197,13 +200,14 @@ export function CountryIndicators({
     getRowId: (row) => row.id,
     getSubRows: (row) => row.subRows,
     initialState: { expanded: true },
-    // Merid: the whole profile (about 25 rows) is shown on one page, so the grid must not paginate.
     state: { pagination: { pageIndex: 0, pageSize: Math.max(rows.length * 2, 1) } },
   });
 
   return (
     <>
-      <div className="mb-3 flex justify-end">
+      <div className="mt-8 mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold leading-7 tracking-tight">{labels.title}</h2>
+
         <Tabs value={sort} onValueChange={(value) => setSort(value as Sort)}>
           <TabsList aria-label={labels.sortLabel}>
             {SORTS.map((candidate) => (
@@ -219,7 +223,6 @@ export function CountryIndicators({
         table={table}
         recordCount={rows.length}
         emptyMessage={labels.empty}
-        // Merid: the click bubbles from the group button to the row, so one handler serves both mouse and keyboard.
         onRowClick={(row) => {
           if (row.group) table.getRow(row.id).toggleExpanded();
         }}

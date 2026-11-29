@@ -124,6 +124,7 @@ export function RankingTable({ rows, regions, incomes, trendLabels, initialRows,
             >
               {row.original.name}
             </Link>
+
             <span className="block truncate text-xs text-foreground-3">{row.original.region}</span>
           </span>
         </span>
@@ -275,7 +276,7 @@ export function RankingTable({ rows, regions, incomes, trendLabels, initialRows,
 
       {filtered.length > initialRows && (
         <div className="mt-3 flex justify-center">
-          <Button variant="outline" onClick={() => setExpanded(!expanded)} className="h-10 px-4">
+          <Button variant="outline" onClick={() => setExpanded(!expanded)} className="px-4">
             {expanded ? labels.showLess : (labels.showAll[String(filtered.length)] ?? "")}
           </Button>
         </div>

@@ -42,6 +42,7 @@ export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
               className="stroke-grid"
               strokeDasharray="3 4"
             />
+
             <text
               x={geometry.width - 40}
               y={tick.y + 4}
@@ -60,6 +61,7 @@ export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
           strokeLinejoin="round"
           strokeLinecap="round"
         />
+
         <circle
           cx={geometry.last.x}
           cy={geometry.last.y}
