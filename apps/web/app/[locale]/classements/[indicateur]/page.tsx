@@ -167,7 +167,7 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
             </Button>
 
             <Button asChild variant="outline" className="px-3.5 font-semibold">
-              <Link href="/">{t("ranking.compare")}</Link>
+              <Link href="/comparer">{t("ranking.compare")}</Link>
             </Button>
           </div>
 

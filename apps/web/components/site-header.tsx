@@ -34,7 +34,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
         <span className="hidden h-5 w-px flex-none bg-border-strong md:block" />
 
         <nav className="hidden gap-5 md:flex" aria-label={t("main")}>
-          <Link href="/" className={navLinkClass}>
+          <Link href="/pays" className={navLinkClass}>
             {t("countries")}
           </Link>
 
@@ -42,11 +42,11 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
             {t("indicators")}
           </Link>
 
-          <Link href="/" className={navLinkClass}>
+          <Link href="/comparer" className={navLinkClass}>
             {t("compare")}
           </Link>
 
-          <Link href="/" className={navLinkClass}>
+          <Link href="/actualites" className={navLinkClass}>
             {t("news")}
           </Link>
         </nav>
@@ -61,7 +61,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
 
         <div className="ms-auto flex flex-none items-center gap-2 md:ms-0">
           <Link
-            href="/"
+            href="/methode"
             className="me-2 hidden items-center gap-1.5 whitespace-nowrap font-semibold xl:flex"
           >
             <Info className="size-4 text-foreground-3" aria-hidden="true" />
@@ -77,7 +77,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
           </Button>
 
           <Button asChild className="hidden px-3.5 font-semibold sm:inline-flex">
-            <Link href="/">
+            <Link href="/ma-liste">
               <Star className="size-4" aria-hidden="true" />
               {t("myList")}
             </Link>

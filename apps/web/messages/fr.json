@@ -130,7 +130,9 @@
     "method": "Méthode",
     "settings": "Réglages",
     "rss": "Flux RSS",
-    "source": "Code source"
+    "source": "Code source",
+    "themes": "Thèmes",
+    "quiz": "Quiz"
   },
   "indicatorsPage": {
     "title": "Indicateurs",
@@ -321,7 +323,8 @@
     },
     "neighbors": {
       "title": "Voisins"
-    }
+    },
+    "removeFromList": "Retirer de Ma liste"
   },
   "news": {
     "types": {
@@ -342,5 +345,190 @@
       "regional_lead": "En tête de {region} pour {indicator}.",
       "revision": "Valeur révisée pour {indicator} : de {oldValue} à {newValue}."
     }
+  },
+  "countries": {
+    "title": "Pays",
+    "subtitle": "Tous les pays, groupés par région de la Banque mondiale et classés par rang global.",
+    "searchLabel": "Chercher un pays",
+    "searchPlaceholder": "Chercher un pays",
+    "empty": "Aucun pays ne correspond à cette recherche.",
+    "notAvailable": "n.d.",
+    "watchAdd": "Ajouter à Ma liste",
+    "watchRemove": "Retirer de Ma liste",
+    "coverage": "{count, plural, one {# indicateur} other {# indicateurs}}",
+    "columns": {
+      "rank": "Rang",
+      "country": "Pays",
+      "coverage": "Pris en compte",
+      "list": "Ma liste"
+    },
+    "countryCount": "{count, plural, one {# pays} other {# pays}}",
+    "viewAll": "Voir les {count} pays",
+    "rankNote": "Le rang global moyenne la position du pays sur les indicateurs orientés. Comment il est calculé",
+    "breadcrumb": "Pays"
+  },
+  "region": {
+    "breadcrumb": "Régions",
+    "countriesTitle": "Pays de la région",
+    "indicatorsTitle": "Indicateurs de la région",
+    "indicatorsNote": "Valeur de l’agrégat officiel de la Banque mondiale, comparée au monde.",
+    "viewCountries": "Voir les {count} pays",
+    "allCountries": "Tous les pays, classés par rang dans la région",
+    "columns": {
+      "indicator": "Indicateur",
+      "year": "Année",
+      "region": "Région",
+      "world": "Monde",
+      "gap": "Écart"
+    },
+    "better": "{better} sur {scored} mieux que le monde",
+    "stats": {
+      "countries": "Pays",
+      "indicators": "Indicateurs",
+      "better": "Mieux que le monde"
+    }
+  },
+  "themesPage": {
+    "title": "Thèmes",
+    "subtitle": "Les indicateurs sont regroupés en dix thèmes. Chaque thème a sa propre page.",
+    "indicatorCount": "{count, plural, one {# indicateur} other {# indicateurs}}",
+    "empty": "Aucun indicateur pour l’instant."
+  },
+  "newsPage": {
+    "title": "Actualités",
+    "subtitle": "Les changements repérés dans les données à chaque collecte hebdomadaire.",
+    "filterLabel": "Filtrer par type",
+    "all": "Tout",
+    "empty": "Aucune actualité pour ce filtre.",
+    "showMore": "Afficher plus"
+  },
+  "comparePage": {
+    "title": "Comparer des pays",
+    "subtitle": "Choisissez jusqu’à quatre pays. La meilleure valeur de chaque indicateur orienté est en vert.",
+    "add": "Ajouter un pays",
+    "remove": "Retirer",
+    "full": "{count} pays au maximum",
+    "hint": "Ajoutez au moins deux pays pour les comparer.",
+    "indicator": "Indicateur",
+    "na": "n.d."
+  },
+  "quizPage": {
+    "title": "Quiz",
+    "subtitle": "Dix questions tirées des données de la dernière collecte. Les mêmes pour tout le monde jusqu’à la suivante.",
+    "progress": "Question {position} sur {total}",
+    "prompt": "Quel pays a la valeur la plus élevée ?",
+    "correct": "Bonne réponse.",
+    "wrong": "Raté, c’était l’autre pays.",
+    "next": "Question suivante",
+    "finish": "Voir le score",
+    "scoreTitle": "Votre score",
+    "score": "{score} sur {total}",
+    "restart": "Recommencer",
+    "empty": "Pas assez de données pour poser des questions."
+  },
+  "watchlistPage": {
+    "title": "Ma liste",
+    "subtitle": "Les pays que vous suivez. La liste reste dans votre navigateur et n’est envoyée nulle part.",
+    "empty": "Vous ne suivez aucun pays. Ajoutez-en avec l’étoile, sur une fiche pays ou dans une liste.",
+    "browse": "Parcourir les pays",
+    "compare": "Comparer ces pays"
+  },
+  "settingsPage": {
+    "title": "Réglages",
+    "subtitle": "Ces choix sont gardés dans votre navigateur. Aucun compte n’est nécessaire.",
+    "language": "Langue",
+    "languageHint": "La langue de l’interface et des textes générés.",
+    "theme": "Thème",
+    "themeHint": "Suivre le système, ou forcer le mode clair ou sombre.",
+    "themes": {
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "emojis": "Emojis dans les partages",
+    "emojisHint": "Ajoute des emojis aux images de partage. Le flux RSS et les comptes officiels n’en ont jamais.",
+    "country": "Pays par défaut",
+    "countryHint": "Le pays mis en avant quand vous revenez sur le site.",
+    "countryNone": "Aucun"
+  },
+  "methodPage": {
+    "title": "Méthode et sources",
+    "subtitle": "D’où viennent les chiffres, comment ils sont calculés, et ce qu’ils ne disent pas.",
+    "tocLabel": "Sur cette page",
+    "indicatorsTitle": "Les indicateurs",
+    "indicatorsNote": "Le code est celui de la série dans les indicateurs du développement dans le monde (WDI) de la Banque mondiale.",
+    "columns": {
+      "code": "Code",
+      "indicator": "Indicateur",
+      "theme": "Thème",
+      "direction": "Sens favorable"
+    },
+    "sections": [
+      {
+        "id": "sources",
+        "title": "Sources et licences",
+        "body": [
+          "Les données viennent de l’API ouverte Data360 de la Banque mondiale, sous licence CC BY 4.0. La source figure sur chaque page, chaque actualité et chaque image partagée.",
+          "Le code du site est publié sous licence MIT. Une collecte automatique tourne chaque lundi ; un mainteneur relit le résultat avant publication."
+        ]
+      },
+      {
+        "id": "latest",
+        "title": "Valeur la plus récente",
+        "body": [
+          "Pour chaque pays et chaque indicateur, on retient la dernière année disponible parmi les dix dernières. Au-delà, le pays est considéré comme sans donnée.",
+          "Une valeur de plus de cinq ans reste affichée, mais elle sort des classements et des médianes de groupe."
+        ]
+      },
+      {
+        "id": "rank",
+        "title": "Rangs",
+        "body": [
+          "Le rang suit le sens de l’indicateur : plus haut est meilleur pour l’espérance de vie, plus bas est meilleur pour le chômage. Pour un indicateur neutre, comme la population, le classement va du plus haut au plus bas sans jugement de valeur.",
+          "Les ex æquo partagent le même rang (1, 1, 3). Le rang est toujours donné avec le nombre de pays classés."
+        ]
+      },
+      {
+        "id": "trends",
+        "title": "Tendances",
+        "body": [
+          "Pour un pourcentage, la variation est un écart en points de pourcentage. Pour les autres unités, c’est une variation relative en pourcentage.",
+          "La flèche suit le signe de la variation. La couleur suit le sens favorable de l’indicateur : une baisse du chômage est verte, une hausse de la mortalité est rouge."
+        ]
+      },
+      {
+        "id": "groups",
+        "title": "Groupes de comparaison",
+        "body": [
+          "Le monde, la région et le groupe de revenu utilisent l’agrégat officiel de la Banque mondiale quand il existe, sinon la médiane des pays du groupe.",
+          "Les voisins sont les pays qui partagent une frontière terrestre. Pour une île, ce sont les cinq pays dont la capitale est la plus proche.",
+          "Les pays semblables sont les cinq plus proches sur le PIB par habitant en parité de pouvoir d’achat et sur la population, tous deux en logarithme et centrés-réduits, voisins directs exclus."
+        ]
+      },
+      {
+        "id": "global-rank",
+        "title": "Rang global",
+        "body": [
+          "Dans les listes de pays, le rang global résume la position d’un pays sur l’ensemble des indicateurs orientés. Pour chaque indicateur, le pays reçoit une position en centile parmi les pays classés, de 0 pour le dernier à 100 pour le premier. Le rang global trie les pays sur la moyenne de ces positions.",
+          "Les indicateurs neutres n’y entrent pas. Un pays n’a de rang global que s’il a une valeur à jour pour au moins 12 indicateurs orientés sur 17.",
+          "Ce rang pèse chaque indicateur à égalité et ignore les sujets qui n’ont pas de données. Il situe un pays, il ne dit pas où l’on vit le mieux."
+        ]
+      },
+      {
+        "id": "news",
+        "title": "Actualités des données",
+        "body": [
+          "Chaque lundi, les valeurs du dernier run publié sont comparées à celles du précédent. Les changements notables deviennent des actualités : nouvelle donnée, changement de rang, seuil franchi, record, voisin dépassé, tête de région, révision.",
+          "Les phrases viennent de modèles traduits, jamais d’une IA générative. Une actualité décrit un changement, elle ne le commente pas."
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "Vie privée",
+        "body": [
+          "Aucun compte, aucun cookie publicitaire. Votre liste de pays et vos réglages restent dans votre navigateur."
+        ]
+      }
+    ]
   }
 }

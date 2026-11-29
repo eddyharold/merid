@@ -130,7 +130,9 @@
     "method": "Method",
     "settings": "Settings",
     "rss": "RSS feed",
-    "source": "Source code"
+    "source": "Source code",
+    "themes": "Themes",
+    "quiz": "Quiz"
   },
   "indicatorsPage": {
     "title": "Indicators",
@@ -321,7 +323,8 @@
     },
     "neighbors": {
       "title": "Neighbors"
-    }
+    },
+    "removeFromList": "Remove from My list"
   },
   "news": {
     "types": {
@@ -342,5 +345,190 @@
       "regional_lead": "Leads {region} for {indicator}.",
       "revision": "Revised value for {indicator}: from {oldValue} to {newValue}."
     }
+  },
+  "countries": {
+    "title": "Countries",
+    "subtitle": "Every country, grouped by World Bank region and ranked by global rank.",
+    "searchLabel": "Search a country",
+    "searchPlaceholder": "Search a country",
+    "empty": "No country matches this search.",
+    "notAvailable": "n.a.",
+    "watchAdd": "Add to My list",
+    "watchRemove": "Remove from My list",
+    "coverage": "{count, plural, one {# indicator} other {# indicators}}",
+    "columns": {
+      "rank": "Rank",
+      "country": "Country",
+      "coverage": "Taken into account",
+      "list": "My list"
+    },
+    "countryCount": "{count, plural, one {# country} other {# countries}}",
+    "viewAll": "See all {count} countries",
+    "rankNote": "The global rank averages the country’s position across the oriented indicators. How it is computed",
+    "breadcrumb": "Countries"
+  },
+  "region": {
+    "breadcrumb": "Regions",
+    "countriesTitle": "Countries of the region",
+    "indicatorsTitle": "Region indicators",
+    "indicatorsNote": "Value of the official World Bank aggregate, compared with the world.",
+    "viewCountries": "See all {count} countries",
+    "allCountries": "Every country, ranked within the region",
+    "columns": {
+      "indicator": "Indicator",
+      "year": "Year",
+      "region": "Region",
+      "world": "World",
+      "gap": "Gap"
+    },
+    "better": "{better} of {scored} better than the world",
+    "stats": {
+      "countries": "Countries",
+      "indicators": "Indicators",
+      "better": "Better than world"
+    }
+  },
+  "themesPage": {
+    "title": "Themes",
+    "subtitle": "Indicators are grouped into ten themes. Each theme has its own page.",
+    "indicatorCount": "{count, plural, one {# indicator} other {# indicators}}",
+    "empty": "No indicator yet."
+  },
+  "newsPage": {
+    "title": "News",
+    "subtitle": "The changes spotted in the data after each weekly collection.",
+    "filterLabel": "Filter by type",
+    "all": "All",
+    "empty": "No news for this filter.",
+    "showMore": "Show more"
+  },
+  "comparePage": {
+    "title": "Compare countries",
+    "subtitle": "Pick up to four countries. The best value of each oriented indicator is in green.",
+    "add": "Add a country",
+    "remove": "Remove",
+    "full": "{count} countries at most",
+    "hint": "Add at least two countries to compare them.",
+    "indicator": "Indicator",
+    "na": "n.a."
+  },
+  "quizPage": {
+    "title": "Quiz",
+    "subtitle": "Ten questions drawn from the latest collection. The same for everyone until the next one.",
+    "progress": "Question {position} of {total}",
+    "prompt": "Which country has the higher value?",
+    "correct": "Correct.",
+    "wrong": "Missed, it was the other country.",
+    "next": "Next question",
+    "finish": "See the score",
+    "scoreTitle": "Your score",
+    "score": "{score} of {total}",
+    "restart": "Start over",
+    "empty": "Not enough data to ask questions."
+  },
+  "watchlistPage": {
+    "title": "My list",
+    "subtitle": "The countries you follow. The list stays in your browser and is sent nowhere.",
+    "empty": "You follow no country yet. Add some with the star, on a country page or in a list.",
+    "browse": "Browse countries",
+    "compare": "Compare these countries"
+  },
+  "settingsPage": {
+    "title": "Settings",
+    "subtitle": "These choices are kept in your browser. No account is needed.",
+    "language": "Language",
+    "languageHint": "The language of the interface and of the generated texts.",
+    "theme": "Theme",
+    "themeHint": "Follow the system, or force light or dark mode.",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "emojis": "Emojis in shares",
+    "emojisHint": "Adds emojis to the share images. The RSS feed and the official accounts never have any.",
+    "country": "Default country",
+    "countryHint": "The country put forward when you come back to the site.",
+    "countryNone": "None"
+  },
+  "methodPage": {
+    "title": "Method and sources",
+    "subtitle": "Where the figures come from, how they are computed, and what they do not say.",
+    "tocLabel": "On this page",
+    "indicatorsTitle": "The indicators",
+    "indicatorsNote": "The code is the series code in the World Bank World Development Indicators (WDI).",
+    "columns": {
+      "code": "Code",
+      "indicator": "Indicator",
+      "theme": "Theme",
+      "direction": "Favorable direction"
+    },
+    "sections": [
+      {
+        "id": "sources",
+        "title": "Sources and licenses",
+        "body": [
+          "The data comes from the World Bank open Data360 API, under the CC BY 4.0 license. The source appears on every page, every news item and every shared image.",
+          "The site code is published under the MIT license. An automatic collection runs every Monday; a maintainer reviews the result before it is published."
+        ]
+      },
+      {
+        "id": "latest",
+        "title": "Latest value",
+        "body": [
+          "For each country and indicator, the latest available year among the last ten is used. Beyond that, the country counts as having no data.",
+          "A value older than five years is still shown, but it leaves the rankings and the group medians."
+        ]
+      },
+      {
+        "id": "rank",
+        "title": "Ranks",
+        "body": [
+          "The rank follows the direction of the indicator: higher is better for life expectancy, lower is better for unemployment. For a neutral indicator such as population, the ranking runs from highest to lowest without any value judgment.",
+          "Ties share the same rank (1, 1, 3). The rank is always given with the number of ranked countries."
+        ]
+      },
+      {
+        "id": "trends",
+        "title": "Trends",
+        "body": [
+          "For a percentage, the change is a gap in percentage points. For other units, it is a relative change in percent.",
+          "The arrow follows the sign of the change. The color follows the favorable direction of the indicator: a drop in unemployment is green, a rise in mortality is red."
+        ]
+      },
+      {
+        "id": "groups",
+        "title": "Comparison groups",
+        "body": [
+          "The world, the region and the income group use the official World Bank aggregate when it exists, and the median of the member countries otherwise.",
+          "Neighbors are the countries that share a land border. For an island, they are the five countries whose capital is closest.",
+          "Similar countries are the five closest on GDP per capita at purchasing power parity and on population, both logged and standardized, with direct neighbors excluded."
+        ]
+      },
+      {
+        "id": "global-rank",
+        "title": "Global rank",
+        "body": [
+          "In the country lists, the global rank sums up where a country stands across all the oriented indicators. For each indicator, the country gets a percentile position among the ranked countries, from 0 for the last to 100 for the first. The global rank sorts countries on the average of these positions.",
+          "Neutral indicators do not enter it. A country only has a global rank if it has an up-to-date value for at least 12 of the 17 oriented indicators.",
+          "This rank weighs every indicator equally and ignores the subjects that have no data. It places a country, it does not tell where life is best."
+        ]
+      },
+      {
+        "id": "news",
+        "title": "Data news",
+        "body": [
+          "Every Monday, the values of the latest published run are compared with the previous one. Notable changes become news: new data, rank change, threshold crossed, record, neighbor overtaken, regional lead, revision.",
+          "The sentences come from translated templates, never from generative AI. A news item describes a change, it does not comment on it."
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "Privacy",
+        "body": [
+          "No account, no advertising cookie. Your country list and your settings stay in your browser."
+        ]
+      }
+    ]
   }
 }

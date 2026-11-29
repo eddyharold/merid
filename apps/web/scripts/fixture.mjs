@@ -220,7 +220,7 @@ function buildCountryFile({ code, values }, total) {
       change1y: growth / 10,
       change5y: growth / 3,
       change10y: growth / 1.5,
-      groups: { world: indicator.base },
+      groups: { world: indicator.base, region: indicator.base * 0.9 },
       isRecord: false,
       series,
     };
@@ -250,6 +250,23 @@ export function makeFixture(directory = outputDirectory) {
 
   for (const country of countries) {
     writeJson(directory, `pays/${country.code}.json`, buildCountryFile(country, countries.length));
+  }
+
+  for (const indicator of INDICATORS) {
+    const entries = countries
+      .map((country) => ({
+        areaCode: country.code,
+        year: FIRST_YEAR + YEARS - 1,
+        value: country.values[indicator.id].value,
+        isStale: false,
+        rank: country.values[indicator.id].rank,
+      }))
+      .sort((left, right) => left.rank - right.rank);
+
+    writeJson(directory, `indicateurs/${indicator.id.replaceAll(".", "_")}.json`, {
+      indicatorId: indicator.id,
+      entries,
+    });
   }
 
   return directory;

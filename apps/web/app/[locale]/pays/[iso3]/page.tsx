@@ -1,4 +1,4 @@
-import { ChevronRight, Share, Star } from "lucide-react";
+import { ChevronRight, Share } from "lucide-react";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -13,12 +13,14 @@ import { CountryOverview } from "@/components/country-overview";
 import { Flag } from "@/components/flag";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/page-shell";
+import { WatchButton } from "@/components/watch-button";
 import { Separator } from "@/components/separator";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { loadCountryCodes, loadCountryProfile } from "@/lib/container";
 import { buildIndicatorRows, buildKeyViews } from "@/lib/country-view";
-import { formatValue, joinValue, toMessageKey } from "@/lib/format";
+import { formatValue, joinValue } from "@/lib/format";
+import { describeNews } from "@/lib/news-view";
 
 const UNITS = [
   "percent",
@@ -32,7 +34,6 @@ const UNITS = [
   "ugm3",
   "tonnes_per_capita",
 ] as const;
-const NEWS_VALUE_KEYS = ["value", "oldValue", "newValue", "threshold"] as const;
 
 const cardClass = "rounded-lg border border-border bg-surface p-5";
 
@@ -106,30 +107,15 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
     const indicator = profile.indicators.find(
       (candidate) => candidate.indicatorId === item.indicatorId,
     );
-    const values = Object.fromEntries(
-      NEWS_VALUE_KEYS.flatMap((key) => {
-        const raw = item.params[key];
-        if (typeof raw !== "number" || !indicator) return [];
-
-        return [
-          [
-            key,
-            joinValue(formatValue(raw, indicator.unit, indicator.decimals, locale, unitLabels)),
-          ],
-        ];
-      }),
-    );
 
     return {
       id: item.id,
-      badge: t(`news.types.${item.type}`),
-      text: t(`news.text.${item.type}`, {
-        ...item.params,
-        ...values,
-        indicator: t(`indicators.${toMessageKey(item.indicatorId)}`),
-        year: item.year,
-        neighbor: neighborName ?? "",
-        region: regionName ?? "",
+      ...describeNews(t, locale, unitLabels, {
+        item,
+        unit: indicator?.unit,
+        decimals: indicator?.decimals,
+        neighborName,
+        regionName,
       }),
     };
   });
@@ -142,7 +128,7 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
             className="flex items-center gap-1.5 text-caption text-foreground-3"
             aria-label={t("country.breadcrumb")}
           >
-            <Link href="/" className="hover:text-foreground">
+            <Link href="/pays" className="hover:text-foreground">
               {t("country.breadcrumb")}
             </Link>
             <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -167,16 +153,20 @@ export default async function CountryPage({ params }: { params: Promise<Params> 
               </p>
             </div>
 
-            <Button variant="outline" size="icon" aria-label={t("country.addToList")}>
-              <Star className="size-4" aria-hidden="true" />
-            </Button>
+            <WatchButton
+              code={profile.country.code}
+              addLabel={t("country.addToList")}
+              removeLabel={t("country.removeFromList")}
+            />
 
             <Button variant="outline" size="icon" aria-label={t("country.share")}>
               <Share className="size-4" aria-hidden="true" />
             </Button>
 
             <Button asChild variant="outline">
-              <Link href="/">{t("country.compare")}</Link>
+              <Link href={{ pathname: "/comparer", query: { pays: profile.country.code } }}>
+                {t("country.compare")}
+              </Link>
             </Button>
           </div>
 

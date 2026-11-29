@@ -21,18 +21,18 @@ export async function CategoryBar() {
           {t("categories.trending")}
         </Link>
 
-        <Link href="/" className={itemClass}>
+        <Link href="/actualites" className={itemClass}>
           {t("categories.records")}
         </Link>
 
-        <Link href="/" className={itemClass}>
+        <Link href="/actualites" className={itemClass}>
           {t("categories.newcomers")}
         </Link>
 
         <span className="h-4 w-px flex-none bg-border-strong" />
 
         {THEME_IDS.map((themeId) => (
-          <Link key={themeId} href="/" className={itemClass}>
+          <Link key={themeId} href={`/themes/${themeId}`} className={itemClass}>
             {t(`themes.${themeId}`)}
           </Link>
         ))}

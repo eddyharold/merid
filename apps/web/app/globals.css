@@ -120,14 +120,10 @@
   grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
 }
 
-@utility grid-cols-table {
-  grid-template-columns: 2rem minmax(0, 1fr) 8.75rem 6.5rem 6.5rem 6.5rem 12.75rem 7.5rem;
-}
-
 @utility grid-cols-compare {
   grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto;
 }
 
-@utility grid-cols-indicators {
-  grid-template-columns: minmax(0, 1fr) 4rem 4rem 7rem 6rem 7rem 11rem 8.75rem;
+@utility grid-cols-method {
+  grid-template-columns: 14rem minmax(0, 1fr);
 }

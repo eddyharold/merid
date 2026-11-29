@@ -15,15 +15,23 @@ export async function SiteFooter() {
         <span>{t("tagline")}</span>
 
         <span className="flex gap-5">
-          <Link href="/" className={linkClass}>
+          <Link href="/themes" className={linkClass}>
+            {t("themes")}
+          </Link>
+
+          <Link href="/quiz" className={linkClass}>
+            {t("quiz")}
+          </Link>
+
+          <Link href="/methode" className={linkClass}>
             {t("method")}
           </Link>
 
-          <Link href="/" className={linkClass}>
+          <Link href="/reglages" className={linkClass}>
             {t("settings")}
           </Link>
 
-          <Link href="/" className={linkClass}>
+          <Link href="/actualites/rss.xml" className={linkClass}>
             {t("rss")}
           </Link>
 
