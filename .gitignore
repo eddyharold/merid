@@ -23,3 +23,6 @@ Thumbs.db
 
 # Fake snapshot for local development (apps/web/scripts/fixture.mjs)
 /apps/web/.fixture/
+
+# Generated JSON snapshot (pipeline export)
+/apps/web/public/data/
