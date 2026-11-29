@@ -13,6 +13,14 @@ import type {
 } from "@merid/domain";
 import type { AreaCode } from "@merid/domain";
 
+import type {
+  AreasFile,
+  CountryFile,
+  IndicatorFile,
+  MetaFile,
+  NewsIndexFile,
+} from "./snapshot/types";
+
 export interface ObservationSource {
   fetch(indicator: Indicator): Promise<RawObservation[]>;
 }
@@ -105,4 +113,12 @@ export interface NewsRepository {
   saveMany(runId: RunId, items: ReadonlyArray<NewsItem>): Promise<void>;
   findByRun(runId: RunId): Promise<NewsItem[]>;
   findFeed(runId: RunId, limit: number): Promise<NewsItem[]>;
+}
+
+export interface SnapshotReader {
+  meta(): Promise<MetaFile>;
+  areas(): Promise<AreasFile>;
+  country(areaCode: AreaCode): Promise<CountryFile | undefined>;
+  indicator(indicatorId: IndicatorId): Promise<IndicatorFile | undefined>;
+  news(): Promise<NewsIndexFile>;
 }

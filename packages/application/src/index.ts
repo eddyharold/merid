@@ -58,3 +58,14 @@ export { ValidateRun } from "./use-cases/validate-run";
 export { PublishRun, RejectRun } from "./use-cases/publish-run";
 export { RunWeeklyUpdate } from "./use-cases/run-weekly-update";
 export type { RunWeeklyUpdateDependencies } from "./use-cases/run-weekly-update";
+export type { SnapshotReader } from "./ports";
+export { GetHomeOverview, FEATURED_INDICATOR_ID } from "./use-cases/get-home-overview";
+export type {
+  Change,
+  HomeCard,
+  HomeCountry,
+  HomeFeatured,
+  HomeOverview,
+  HomeProgress,
+  HomeTableRow,
+} from "./use-cases/get-home-overview";
