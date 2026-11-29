@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 import {
   CollectObservations,
   ComputeStats,
@@ -41,7 +43,9 @@ import {
   runMigrations,
 } from "@merid/infrastructure";
 
-const SNAPSHOT_DIRECTORY = process.env.SNAPSHOT_DIR ?? "apps/web/public/data";
+// pnpm runs the script from apps/pipeline, so the default is anchored to the repository root.
+const SNAPSHOT_DIRECTORY =
+  process.env.SNAPSHOT_DIR ?? fileURLToPath(new URL("../../web/public/data", import.meta.url));
 
 const clock: Clock = { now: () => new Date() };
 const logger = createConsoleLogger();
