@@ -88,7 +88,11 @@
     "addToList": "Ajouter à Ma liste",
     "share": "Partager",
     "period": "Période",
-    "periods": { "5": "5A", "10": "10A", "20": "20A" },
+    "periods": {
+      "5": "5A",
+      "10": "10A",
+      "20": "20A"
+    },
     "chartAlt": "{indicator} : médiane des pays de {from} à {to}, de {start} à {end}.",
     "progressTitle": "Plus forts progrès",
     "progressAll": "Voir tous les progrès",
@@ -127,5 +131,49 @@
     "settings": "Réglages",
     "rss": "Flux RSS",
     "source": "Code source"
+  },
+  "indicatorsPage": {
+    "title": "Indicateurs",
+    "subtitle": "Les {count} indicateurs suivis, avec la valeur mondiale et le pays en tête.",
+    "stats": {
+      "indicators": "Indicateurs",
+      "themes": "Thèmes",
+      "countries": "Pays et territoires",
+      "lastRun": "Dernière collecte"
+    },
+    "searchLabel": "Chercher un indicateur ou un code",
+    "searchPlaceholder": "Chercher un indicateur ou un code WDI",
+    "directionLabel": "Sens favorable",
+    "directions": {
+      "all": "Tous les sens",
+      "higher_better": "Hausse favorable",
+      "lower_better": "Baisse favorable",
+      "neutral": "Neutre"
+    },
+    "directionText": {
+      "higher_better": "hausse favorable",
+      "lower_better": "baisse favorable",
+      "neutral": "neutre"
+    },
+    "themeFilter": "Filtrer par thème",
+    "allThemes": "Tous les thèmes",
+    "results": "{count, plural, one {# indicateur} other {# indicateurs}}",
+    "themesCount": "{count, plural, one {# thème} other {# thèmes}}",
+    "coverageNote": "Pays : nombre de pays avec une valeur de moins de 10 ans",
+    "empty": "Aucun indicateur ne correspond à ces filtres.",
+    "tableLabel": "Les indicateurs",
+    "columns": {
+      "indicator": "Indicateur",
+      "year": "Année",
+      "countries": "Pays",
+      "world": "Monde",
+      "tenYears": "10 ans",
+      "curve": "Courbe mondiale",
+      "leader": "En tête"
+    },
+    "viewRanking": "Voir le classement",
+    "andOthers": "et {count, plural, one {# autre} other {# autres}}",
+    "sparkAlt": "Valeur mondiale sur 10 ans : {change}",
+    "groupCount": "{count, plural, one {# indicateur} other {# indicateurs}}"
   }
 }

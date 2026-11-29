@@ -88,7 +88,11 @@
     "addToList": "Add to My list",
     "share": "Share",
     "period": "Period",
-    "periods": { "5": "5Y", "10": "10Y", "20": "20Y" },
+    "periods": {
+      "5": "5Y",
+      "10": "10Y",
+      "20": "20Y"
+    },
     "chartAlt": "{indicator}: median of countries from {from} to {to}, from {start} to {end}.",
     "progressTitle": "Biggest improvements",
     "progressAll": "See all improvements",
@@ -127,5 +131,49 @@
     "settings": "Settings",
     "rss": "RSS feed",
     "source": "Source code"
+  },
+  "indicatorsPage": {
+    "title": "Indicators",
+    "subtitle": "The {count} tracked indicators, with the world value and the leading country.",
+    "stats": {
+      "indicators": "Indicators",
+      "themes": "Themes",
+      "countries": "Countries and territories",
+      "lastRun": "Last collection"
+    },
+    "searchLabel": "Search an indicator or a code",
+    "searchPlaceholder": "Search an indicator or a WDI code",
+    "directionLabel": "Favorable direction",
+    "directions": {
+      "all": "All directions",
+      "higher_better": "Higher is better",
+      "lower_better": "Lower is better",
+      "neutral": "Neutral"
+    },
+    "directionText": {
+      "higher_better": "higher is better",
+      "lower_better": "lower is better",
+      "neutral": "neutral"
+    },
+    "themeFilter": "Filter by theme",
+    "allThemes": "All themes",
+    "results": "{count, plural, one {# indicator} other {# indicators}}",
+    "themesCount": "{count, plural, one {# theme} other {# themes}}",
+    "coverageNote": "Countries: number of countries with a value less than 10 years old",
+    "empty": "No indicator matches these filters.",
+    "tableLabel": "Indicators",
+    "columns": {
+      "indicator": "Indicator",
+      "year": "Year",
+      "countries": "Countries",
+      "world": "World",
+      "tenYears": "10 years",
+      "curve": "World curve",
+      "leader": "Leader"
+    },
+    "viewRanking": "View the ranking",
+    "andOthers": "and {count, plural, one {# other} other {# others}}",
+    "sparkAlt": "World value over 10 years: {change}",
+    "groupCount": "{count, plural, one {# indicator} other {# indicators}}"
   }
 }

@@ -7,6 +7,7 @@ import type { Unit } from "@merid/domain";
 import { iconButtonClass } from "@/components/button-classes";
 import { FeaturedChart } from "@/components/featured-chart";
 import { Flag } from "@/components/flag";
+import { Separator } from "@/components/separator";
 import { ThemeIcon } from "@/components/theme-icon";
 import { Trend } from "@/components/trend";
 import { buildChartViews } from "@/lib/home-view";
@@ -91,7 +92,7 @@ export async function FeaturedCard({
           <h2 className="text-base font-semibold leading-6">{indicator}</h2>
           <p className="flex items-center text-xs font-medium text-foreground-3">
             {t("home.world")}
-            <span className="mx-2 inline-block h-3 w-px bg-border-strong" aria-hidden="true" />
+            <Separator />
             {t("home.countriesRanked", { count: featured.rankedCount })}
           </p>
         </div>

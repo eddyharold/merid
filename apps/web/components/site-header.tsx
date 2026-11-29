@@ -41,7 +41,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
           <Link href="/" className={navLinkClass}>
             {t("countries")}
           </Link>
-          <Link href="/" className={navLinkClass}>
+          <Link href="/indicateurs" className={navLinkClass}>
             {t("indicators")}
           </Link>
           <Link href="/" className={navLinkClass}>

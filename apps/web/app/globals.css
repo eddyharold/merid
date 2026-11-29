@@ -106,3 +106,7 @@
 @utility grid-cols-table {
   grid-template-columns: 2rem minmax(0, 1fr) 8.75rem 6.5rem 6.5rem 6.5rem 12.75rem 7.5rem;
 }
+
+@utility grid-cols-indicators {
+  grid-template-columns: minmax(0, 1fr) 4rem 4rem 7rem 6rem 7rem 11rem 8.75rem;
+}

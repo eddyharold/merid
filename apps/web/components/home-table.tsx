@@ -90,7 +90,9 @@ export function HomeTable({
           <span role="columnheader" className="justify-self-end">
             {columns.tenYears}
           </span>
-          <span role="columnheader">{columns.region}</span>
+          <span role="columnheader" className="justify-self-end">
+            {columns.region}
+          </span>
           <span role="columnheader" className="justify-self-end">
             {columns.curve}
           </span>
@@ -135,7 +137,7 @@ function Row({
       {trend(row.change5y)}
       {trend(row.change10y)}
 
-      <span role="cell" className="truncate text-caption text-foreground-3">
+      <span role="cell" className="truncate text-caption text-foreground-3 text-end">
         {row.region}
       </span>
 
