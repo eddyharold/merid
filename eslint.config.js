@@ -21,6 +21,9 @@ export default tseslint.config(
       "**/.turbo/**",
       "docs/**",
       "brainstorming/**",
+      // Merid: copied shadcn/ReUI components (ADR-0004), kept close to upstream so they can be re-synced.
+      "apps/web/components/reui/**",
+      "apps/web/components/ui/**",
     ],
   },
   js.configs.recommended,

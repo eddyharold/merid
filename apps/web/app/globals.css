@@ -63,6 +63,17 @@
   --color-unfav: var(--unfav);
   --color-flat: var(--flat);
   --color-grid: var(--grid);
+  /* Merid: shadcn/ReUI token names mapped onto the Graphite tokens, so copied components need no colour of their own. */
+  --color-muted-foreground: var(--foreground-3);
+  --color-input: var(--border-strong);
+  --color-ring: var(--accent);
+  --color-destructive: var(--unfav);
+  --color-destructive-foreground: var(--primary-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-card: var(--surface);
   --font-sans: var(--font-geist-sans), "Segoe UI", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --text-micro: 0.6875rem;
@@ -76,6 +87,12 @@
 }
 
 @layer base {
+  /* Merid: Tailwind v4 borders default to currentColor; copied shadcn/ReUI components expect the border token. */
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
   html {
     background: var(--background);
     color: var(--foreground);

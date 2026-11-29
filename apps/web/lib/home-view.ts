@@ -2,7 +2,7 @@ import type { Change, HomeOverview, HomeTableRow } from "@merid/application";
 import type { Direction, Unit } from "@merid/domain";
 
 import { buildChart, buildSparkline } from "@/lib/chart";
-import type { ChartGeometry, SeriesPoint } from "@/lib/chart";
+import type { ChartGeometry, SeriesPoint, SparklineGeometry } from "@/lib/chart";
 import { formatChange, formatValue, joinValue, toMessageKey } from "@/lib/format";
 import type { FormattedChange, FormattedValue } from "@/lib/format";
 
@@ -32,7 +32,7 @@ export type TableRowView = {
   change5y: FormattedChange | undefined;
   change10y: FormattedChange | undefined;
   region: string;
-  sparkline: string | undefined;
+  sparkline: SparklineGeometry | undefined;
   sparkTone: FormattedChange["tone"];
 };
 

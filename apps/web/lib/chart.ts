@@ -74,22 +74,75 @@ function niceRange(minimum: number, maximum: number): [number, number] {
   return [minimum - margin, maximum + margin];
 }
 
-export function buildSparkline(points: ReadonlyArray<SeriesPoint>): string | undefined {
+export type SparklineGeometry = { line: string; area: string };
+
+export const SPARKLINE_WIDTH = 112;
+export const SPARKLINE_HEIGHT = 28;
+
+export function buildSparkline(points: ReadonlyArray<SeriesPoint>): SparklineGeometry | undefined {
   if (points.length < 2) return undefined;
 
   const values = points.map(([, value]) => value);
   const low = Math.min(...values);
   const spread = Math.max(...values) - low || 1;
-  const width = 112;
-  const height = 28;
   const pad = 3;
+  const xs = points.map((_, index) => (index * (SPARKLINE_WIDTH - 4)) / (points.length - 1) + 2);
+  const ys = values.map(
+    (value) => pad + (1 - (value - low) / spread) * (SPARKLINE_HEIGHT - pad * 2),
+  );
+  const slopes = monotoneSlopes(xs, ys);
+  const point = (index: number) => `${xs[index]?.toFixed(1)} ${ys[index]?.toFixed(1)}`;
 
-  return points
-    .map(([, value], index) => {
-      const x = (index * (width - 4)) / (points.length - 1) + 2;
-      const y = pad + (1 - (value - low) / spread) * (height - pad * 2);
+  let line = `M${point(0)}`;
+  for (let index = 1; index < xs.length; index += 1) {
+    const x0 = xs[index - 1] ?? 0;
+    const x1 = xs[index] ?? 0;
+    const third = (x1 - x0) / 3;
+    const c1y = (ys[index - 1] ?? 0) + (slopes[index - 1] ?? 0) * third;
+    const c2y = (ys[index] ?? 0) - (slopes[index] ?? 0) * third;
 
-      return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
-    })
-    .join(" ");
+    line += ` C${(x0 + third).toFixed(1)} ${c1y.toFixed(1)} ${(x1 - third).toFixed(1)} ${c2y.toFixed(1)} ${point(index)}`;
+  }
+
+  const lastX = xs.at(-1) ?? 0;
+
+  return {
+    line,
+    area: `${line} L${lastX.toFixed(1)} ${SPARKLINE_HEIGHT} L${(xs[0] ?? 0).toFixed(1)} ${SPARKLINE_HEIGHT} Z`,
+  };
+}
+
+// Monotone cubic tangents (Fritsch-Carlson): the curve never overshoots the data.
+function monotoneSlopes(xs: number[], ys: number[]): number[] {
+  const count = xs.length;
+  const deltas = Array.from(
+    { length: count - 1 },
+    (_, i) => ((ys[i + 1] ?? 0) - (ys[i] ?? 0)) / ((xs[i + 1] ?? 0) - (xs[i] ?? 0)),
+  );
+  const slopes = Array.from({ length: count }, (_, i) => {
+    if (i === 0) return deltas[0] ?? 0;
+    if (i === count - 1) return deltas[count - 2] ?? 0;
+    const before = deltas[i - 1] ?? 0;
+    const after = deltas[i] ?? 0;
+
+    return before * after <= 0 ? 0 : (before + after) / 2;
+  });
+
+  deltas.forEach((delta, i) => {
+    if (delta === 0) {
+      slopes[i] = 0;
+      slopes[i + 1] = 0;
+      return;
+    }
+    const a = (slopes[i] ?? 0) / delta;
+    const b = (slopes[i + 1] ?? 0) / delta;
+    const norm = Math.hypot(a, b);
+
+    if (norm > 3) {
+      slopes[i] = (3 * a * delta) / norm;
+      slopes[i + 1] = (3 * b * delta) / norm;
+    }
+  });
+
+  return slopes;
 }

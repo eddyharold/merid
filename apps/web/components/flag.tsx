@@ -1,6 +1,18 @@
-export function Flag({ iso2 }: { iso2: string | undefined }) {
-  const code = iso2?.toLowerCase();
-  const base = "inline-block h-auto w-6 flex-none rounded-sm bg-muted bg-cover bg-center";
+import { cn } from "@/lib/utils";
 
-  return <span className={code ? `${base} fi fi-${code}` : base} aria-hidden="true" />;
+type Props = { iso2: string | undefined; className?: string };
+
+export function Flag({ iso2, className }: Props) {
+  const code = iso2?.toLowerCase();
+
+  return (
+    <span
+      className={cn(
+        "inline-block h-auto w-6 flex-none shrink-0 rounded-sm bg-muted bg-cover bg-center",
+        code && `fi fi-${code}`,
+        className,
+      )}
+      aria-hidden="true"
+    />
+  );
 }

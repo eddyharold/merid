@@ -112,7 +112,21 @@ export default async function IndicatorsPage({ params }: { params: Promise<{ loc
                 unfav: t("trend.unfavorable"),
                 flat: t("trend.neutral"),
               }}
+              coverageNames={{
+                all: t("indicatorsPage.coverage.all"),
+                wide: t("indicatorsPage.coverage.wide"),
+                medium: t("indicatorsPage.coverage.medium"),
+                narrow: t("indicatorsPage.coverage.narrow"),
+              }}
+              sortNames={{
+                theme: t("indicatorsPage.sort.theme"),
+                name: t("indicatorsPage.sort.name"),
+                coverage: t("indicatorsPage.sort.coverage"),
+                year: t("indicatorsPage.sort.year"),
+              }}
               labels={{
+                coverageLabel: t("indicatorsPage.coverage.label"),
+                sortLabel: t("indicatorsPage.sort.label"),
                 searchLabel: t("indicatorsPage.searchLabel"),
                 searchPlaceholder: t("indicatorsPage.searchPlaceholder"),
                 directionLabel: t("indicatorsPage.directionLabel"),

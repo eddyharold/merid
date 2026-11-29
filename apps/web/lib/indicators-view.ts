@@ -2,6 +2,7 @@ import type { IndicatorsOverview } from "@merid/application";
 import type { Direction, ThemeId, Unit } from "@merid/domain";
 
 import { buildSparkline } from "@/lib/chart";
+import type { SparklineGeometry } from "@/lib/chart";
 import { formatChange, formatValue, joinValue, toMessageKey } from "@/lib/format";
 import type { FormattedChange } from "@/lib/format";
 
@@ -14,10 +15,12 @@ export type IndicatorRowView = {
   direction: Direction;
   searchText: string;
   year: string;
+  yearValue: number;
   covered: string;
+  coveredCount: number;
   world: string;
   change10y: FormattedChange | undefined;
-  sparkline: string | undefined;
+  sparkline: SparklineGeometry | undefined;
   leader: { iso2: string | undefined; name: string; value: string; othersText: string } | undefined;
   sparkAlt: string;
   href: string;
@@ -54,7 +57,9 @@ export function buildIndicatorRows(
       direction: row.direction,
       searchText: `${name} ${row.indicatorId}`.toLowerCase(),
       year: row.year === undefined ? "n.d." : String(row.year),
+      yearValue: row.year ?? 0,
       covered: String(row.coveredCount),
+      coveredCount: row.coveredCount,
       world: row.worldValue === undefined ? "n.d." : format(row.worldValue),
       change10y,
       sparkAlt: labels.sparkAlt(change10y?.text ?? "n.d."),

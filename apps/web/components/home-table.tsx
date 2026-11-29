@@ -1,9 +1,19 @@
 "use client";
 
-import { Hash } from "lucide-react";
+import { useTable } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { useState } from "react";
 
 import { Flag } from "@/components/flag";
+import {
+  DataGrid,
+  DataGridContainer,
+  dataGridFeatures,
+} from "@/components/reui/data-grid/data-grid";
+import type { DataGridFeatures } from "@/components/reui/data-grid/data-grid";
+import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
+import { Rank } from "@/components/rank";
+import { Sparkline } from "@/components/sparkline";
 import { Trend } from "@/components/trend";
 import type { TrendLabels } from "@/components/trend";
 import type { FormattedChange } from "@/lib/format";
@@ -23,8 +33,8 @@ type Props = {
   trendLabels: TrendLabels;
 };
 
-const GRID_COLUMNS = "grid grid-cols-table items-center gap-x-3 px-4 min-w-240";
-const SPARK_TONE = { fav: "stroke-fav", unfav: "stroke-unfav", flat: "stroke-flat" } as const;
+const HEAD = "text-sm font-semibold text-foreground-3";
+const END = { headerClassName: `${HEAD} justify-end text-end`, cellClassName: "text-end" };
 
 export function HomeTable({
   views,
@@ -39,14 +49,97 @@ export function HomeTable({
 
   const rows = views[view];
 
-  const trend = (change: FormattedChange | undefined, emphasised = false) =>
+  const trend = (change: FormattedChange | undefined) =>
     change ? (
-      <span className={`justify-self-end ${emphasised ? "font-bold" : ""}`}>
-        <Trend change={change} labels={trendLabels} />
-      </span>
+      <Trend change={change} labels={trendLabels} />
     ) : (
-      <span className="justify-self-end text-foreground-3">n.d.</span>
+      <span className="text-foreground-3">N/A</span>
     );
+
+  const tableColumns: ColumnDef<DataGridFeatures, TableRowView>[] = [
+    {
+      id: "rank",
+      size: 50,
+      cell: ({ row }) => <Rank value={row.original.rank} className="text-foreground-3" />,
+    },
+    {
+      id: "country",
+      header: columns.country,
+      meta: { headerClassName: HEAD },
+      cell: ({ row }) => (
+        <span className="flex min-w-0 items-center gap-2.5 font-semibold">
+          <Flag iso2={row.original.iso2} />
+          <span className="truncate">{row.original.name}</span>
+        </span>
+      ),
+    },
+    {
+      id: "value",
+      header: columns.value,
+      meta: END,
+      cell: ({ row }) => (
+        <>
+          <span className="font-mono font-semibold tabular-nums">{row.original.value.text}</span>{" "}
+          <span
+            className={`text-xs font-medium ${row.original.isNewData ? "font-semibold text-new" : "text-foreground-3"}`}
+          >
+            {row.original.year}
+          </span>
+        </>
+      ),
+    },
+    {
+      id: "oneYear",
+      size: 100,
+      header: columns.oneYear,
+      meta: END,
+      cell: ({ row }) => trend(row.original.change1y),
+    },
+    {
+      id: "fiveYears",
+      size: 100,
+      header: columns.fiveYears,
+      meta: END,
+      cell: ({ row }) => trend(row.original.change5y),
+    },
+    {
+      id: "tenYears",
+      size: 100,
+      header: columns.tenYears,
+      meta: END,
+      cell: ({ row }) => trend(row.original.change10y),
+    },
+    {
+      id: "region",
+      header: columns.region,
+      meta: {
+        headerClassName: END.headerClassName,
+        cellClassName: "whitespace-nowrap text-end text-foreground-3",
+      },
+      cell: ({ row }) => row.original.region,
+    },
+    {
+      id: "curve",
+      size: 120,
+      header: columns.curve,
+      meta: END,
+      cell: ({ row }) =>
+        row.original.sparkline ? (
+          <Sparkline
+            className="ms-auto"
+            geometry={row.original.sparkline}
+            tone={row.original.sparkTone}
+          />
+        ) : null,
+    },
+  ];
+
+  const table = useTable({
+    features: dataGridFeatures,
+    columns: tableColumns,
+    data: rows,
+    getRowId: (row) => row.key,
+  });
 
   return (
     <>
@@ -67,99 +160,18 @@ export function HomeTable({
           ))}
         </div>
       </div>
-      <div
-        className="overflow-x-auto rounded-lg border border-border bg-surface"
-        role="table"
-        aria-label={titles[view]}
+
+      <DataGrid
+        table={table}
+        recordCount={rows.length}
+        emptyMessage={emptyLabel}
+        tableLayout={{ headerBackground: true }}
+        tableClassNames={{ headerRow: "bg-subtle" }}
       >
-        <div
-          role="row"
-          className={`${GRID_COLUMNS} h-10 bg-subtle text-xs font-semibold text-foreground-3`}
-        >
-          <span role="columnheader">#</span>
-          <span role="columnheader">{columns.country}</span>
-          <span role="columnheader" className="justify-self-end">
-            {columns.value}
-          </span>
-          <span role="columnheader" className="justify-self-end">
-            {columns.oneYear}
-          </span>
-          <span role="columnheader" className="justify-self-end">
-            {columns.fiveYears}
-          </span>
-          <span role="columnheader" className="justify-self-end">
-            {columns.tenYears}
-          </span>
-          <span role="columnheader" className="justify-self-end">
-            {columns.region}
-          </span>
-          <span role="columnheader" className="justify-self-end">
-            {columns.curve}
-          </span>
-        </div>
-
-        {rows.length === 0 && <p className="p-6 text-foreground-3">{emptyLabel}</p>}
-        {rows.map((row) => (
-          <Row key={row.key} row={row} trend={trend} />
-        ))}
-      </div>
+        <DataGridContainer className="rounded-lg border border-border bg-surface">
+          <DataGridTable />
+        </DataGridContainer>
+      </DataGrid>
     </>
-  );
-}
-
-function Row({
-  row,
-  trend,
-}: {
-  row: TableRowView;
-  trend: (change: FormattedChange | undefined, emphasised?: boolean) => React.ReactNode;
-}) {
-  return (
-    <div role="row" className={`${GRID_COLUMNS} h-13 border-t border-border`}>
-      <span role="cell" className="font-mono text-foreground-3">
-        <Hash className="me-0.5 inline size-3 opacity-50" strokeWidth={2} aria-hidden="true" />
-        {row.rank}
-      </span>
-      <span role="cell" className="flex min-w-0 items-center gap-2.5 font-semibold">
-        <Flag iso2={row.iso2} />
-        <span className="truncate">{row.name}</span>
-      </span>
-      <span role="cell" className="justify-self-end text-end">
-        <span className="font-mono font-semibold tabular-nums">{row.value.text}</span>{" "}
-        <span
-          className={`text-xs font-medium ${row.isNewData ? "font-semibold text-new" : "text-foreground-3"}`}
-        >
-          {row.year}
-        </span>
-      </span>
-
-      {trend(row.change1y)}
-      {trend(row.change5y)}
-      {trend(row.change10y)}
-
-      <span role="cell" className="truncate text-caption text-foreground-3 text-end">
-        {row.region}
-      </span>
-
-      {row.sparkline ? (
-        <svg
-          className="justify-self-end"
-          width="112"
-          height="28"
-          viewBox="0 0 112 28"
-          aria-hidden="true"
-        >
-          <path
-            d={row.sparkline}
-            className={`fill-none ${SPARK_TONE[row.sparkTone]}`}
-            strokeWidth={1.75}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-        </svg>
-      ) : (
-        <span />
-      )}
-    </div>
   );
 }

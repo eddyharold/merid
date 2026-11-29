@@ -25,8 +25,8 @@ const THEME_ICONS: Record<ThemeId, LucideIcon> = {
   money: Wallet,
 };
 
-export function ThemeIcon({ themeId }: { themeId: ThemeId }) {
+export function ThemeIcon({ themeId, className }: { themeId: ThemeId; className?: string }) {
   const Icon = THEME_ICONS[themeId];
 
-  return <Icon className="ic lg" aria-hidden="true" />;
+  return <Icon className={className ?? "size-4"} aria-hidden="true" />;
 }
