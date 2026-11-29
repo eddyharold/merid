@@ -85,3 +85,13 @@ export type {
   ProfileIndicator,
   ProfileNews,
 } from "./use-cases/get-country-profile";
+
+export { GetCountriesOverview } from "./use-cases/get-countries-overview";
+export type { CountriesOverview, RegionSummary } from "./use-cases/get-countries-overview";
+export type { CountrySummary } from "./use-cases/country-summaries";
+export { GetRegionProfile } from "./use-cases/get-region-profile";
+export type { RegionIndicatorRow, RegionProfile } from "./use-cases/get-region-profile";
+export { GetNewsFeed } from "./use-cases/get-news-feed";
+export type { NewsFeed, NewsFeedItem } from "./use-cases/get-news-feed";
+export { GetQuizQuestions } from "./use-cases/get-quiz-questions";
+export type { QuizChoice, QuizQuestion } from "./use-cases/get-quiz-questions";
