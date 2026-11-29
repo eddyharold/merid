@@ -115,7 +115,20 @@ export default tseslint.config(
   },
   { files: ["**/*.js", "**/*.mjs"], ...tseslint.configs.disableTypeChecked },
   {
-    files: ["eslint.config.js", "commitlint.config.js", "**/drizzle.config.ts"],
+    files: ["apps/web/scripts/*.mjs"],
+    languageOptions: { globals: { process: "readonly", console: "readonly" } },
+  },
+  {
+    files: [
+      "eslint.config.js",
+      "commitlint.config.js",
+      "**/drizzle.config.ts",
+      "apps/web/next.config.ts",
+      "apps/web/postcss.config.mjs",
+      "apps/web/proxy.ts",
+      "apps/web/i18n/request.ts",
+      "apps/web/app/**/{page,layout}.tsx",
+    ],
     rules: { "no-restricted-exports": "off" },
   },
 );

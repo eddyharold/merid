@@ -1,0 +1,131 @@
+{
+  "meta": {
+    "title": "Merid: see where every country stands on 23 indicators",
+    "description": "Rankings, trends and data news from the World Bank, for every country, updated weekly."
+  },
+  "nav": {
+    "main": "Main navigation",
+    "countries": "Countries",
+    "indicators": "Indicators",
+    "compare": "Compare",
+    "news": "News",
+    "search": "Search a country or an indicator",
+    "howItWorks": "How it works",
+    "myList": "My list",
+    "theme": "Toggle theme",
+    "language": "Language",
+    "menu": "Menu",
+    "themes": "Themes"
+  },
+  "categories": {
+    "trending": "Trending",
+    "records": "Records",
+    "newcomers": "New"
+  },
+  "themes": {
+    "population": "Population",
+    "income": "Income",
+    "cost_of_living": "Cost of living",
+    "employment": "Employment",
+    "health": "Health",
+    "education": "Education",
+    "digital": "Digital",
+    "energy": "Energy",
+    "environment": "Environment",
+    "money": "Money"
+  },
+  "indicators": {
+    "SP_POP_TOTL": "Population",
+    "SP_URB_TOTL_IN_ZS": "Urban population",
+    "SP_POP_0014_TO_ZS": "Population aged 0 to 14",
+    "NY_GDP_PCAP_PP_CD": "GDP per capita, PPP",
+    "NY_GDP_MKTP_KD_ZG": "GDP growth",
+    "SI_POV_DDAY": "Extreme poverty",
+    "SI_POV_GINI": "Gini index",
+    "FP_CPI_TOTL_ZG": "Inflation",
+    "SL_UEM_TOTL_ZS": "Unemployment rate",
+    "SL_UEM_1524_ZS": "Youth unemployment (15 to 24)",
+    "SP_DYN_LE00_IN": "Life expectancy at birth",
+    "SH_DYN_MORT": "Under-5 mortality",
+    "SH_XPD_CHEX_PC_CD": "Health spending per capita",
+    "SE_PRM_CMPT_ZS": "Primary completion",
+    "SE_ADT_LITR_ZS": "Adult literacy",
+    "IT_NET_USER_ZS": "Internet users",
+    "IT_CEL_SETS_P2": "Mobile subscriptions",
+    "EG_ELC_ACCS_ZS": "Access to electricity",
+    "EG_FEC_RNEW_ZS": "Renewable energy",
+    "EN_GHG_CO2_PC_CE_AR5": "CO₂ per capita",
+    "EN_ATM_PM25_MC_M3": "Fine particles PM2.5",
+    "FX_OWN_TOTL_ZS": "Adults with an account",
+    "FX_OWN_TOTL_FE_ZS": "Women with an account"
+  },
+  "units": {
+    "years": "years",
+    "per_1000": "‰",
+    "per_100": "per 100",
+    "ugm3": "µg/m³",
+    "tonnes_per_capita": "t",
+    "usd": "$",
+    "usd_ppp": "$",
+    "index": "",
+    "percent": "%",
+    "count": ""
+  },
+  "trend": {
+    "favorable": "favorable change",
+    "unfavorable": "unfavorable change",
+    "neutral": "neutral indicator",
+    "points": "pp"
+  },
+  "home": {
+    "empty": "The data is not published yet. Come back after the next weekly run.",
+    "world": "Median of countries",
+    "countriesRanked": "{count, plural, one {# country ranked} other {# countries ranked}}",
+    "source": "Source: World Bank, CC BY 4.0 license.",
+    "dataYear": "{year} data",
+    "overOneYear": "over 1 year",
+    "overFiveYears": "over 5 years",
+    "addToList": "Add to My list",
+    "share": "Share",
+    "period": "Period",
+    "periods": { "5": "5Y", "10": "10Y", "20": "20Y" },
+    "chartAlt": "{indicator}: median of countries from {from} to {to}, from {start} to {end}.",
+    "progressTitle": "Biggest improvements",
+    "progressAll": "See all improvements",
+    "indicatorsTitle": "Indicators",
+    "indicatorsAll": "See all {count}",
+    "worldAverage": "world average",
+    "worldMedian": "World {value}",
+    "countriesCount": "{count, plural, one {# country} other {# countries}}",
+    "footerTheme": "{theme}, {year}",
+    "view": "View",
+    "views": {
+      "ranking": "Ranking",
+      "progress": "Progress",
+      "newData": "New data"
+    },
+    "tableTitle": {
+      "ranking": "Ranking: {indicator}",
+      "progress": "Biggest 10-year improvements: {indicator}",
+      "newData": "New data this week: {indicator}"
+    },
+    "tableEmpty": "No rows for this view.",
+    "columns": {
+      "rank": "Rank",
+      "country": "Country",
+      "value": "Value",
+      "oneYear": "1 year",
+      "fiveYears": "5 years",
+      "tenYears": "10 years",
+      "region": "Region",
+      "curve": "10-year curve"
+    }
+  },
+  "footer": {
+    "tagline": "Merid, an open and free project, with no ads",
+    "method": "Method",
+    "settings": "Settings",
+    "rss": "RSS feed",
+    "source": "Source code"
+  }
+}

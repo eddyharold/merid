@@ -1,0 +1,131 @@
+{
+  "meta": {
+    "title": "Merid : situez chaque pays sur 23 indicateurs",
+    "description": "Classements, tendances et actualités des données de la Banque mondiale, pour tous les pays, chaque semaine."
+  },
+  "nav": {
+    "main": "Navigation principale",
+    "countries": "Pays",
+    "indicators": "Indicateurs",
+    "compare": "Comparer",
+    "news": "Actualités",
+    "search": "Rechercher un pays ou un indicateur",
+    "howItWorks": "Comment ça marche",
+    "myList": "Ma liste",
+    "theme": "Changer de thème",
+    "language": "Langue",
+    "menu": "Menu",
+    "themes": "Thèmes"
+  },
+  "categories": {
+    "trending": "Tendances",
+    "records": "Records",
+    "newcomers": "Nouveautés"
+  },
+  "themes": {
+    "population": "Population",
+    "income": "Revenu",
+    "cost_of_living": "Coût de la vie",
+    "employment": "Emploi",
+    "health": "Santé",
+    "education": "Éducation",
+    "digital": "Numérique",
+    "energy": "Énergie",
+    "environment": "Environnement",
+    "money": "Argent"
+  },
+  "indicators": {
+    "SP_POP_TOTL": "Population",
+    "SP_URB_TOTL_IN_ZS": "Population urbaine",
+    "SP_POP_0014_TO_ZS": "Population de 0 à 14 ans",
+    "NY_GDP_PCAP_PP_CD": "PIB par habitant, PPA",
+    "NY_GDP_MKTP_KD_ZG": "Croissance du PIB",
+    "SI_POV_DDAY": "Extrême pauvreté",
+    "SI_POV_GINI": "Indice de Gini",
+    "FP_CPI_TOTL_ZG": "Inflation",
+    "SL_UEM_TOTL_ZS": "Taux de chômage",
+    "SL_UEM_1524_ZS": "Chômage des 15 à 24 ans",
+    "SP_DYN_LE00_IN": "Espérance de vie à la naissance",
+    "SH_DYN_MORT": "Mortalité des moins de 5 ans",
+    "SH_XPD_CHEX_PC_CD": "Dépenses de santé par habitant",
+    "SE_PRM_CMPT_ZS": "Achèvement du primaire",
+    "SE_ADT_LITR_ZS": "Alphabétisation des adultes",
+    "IT_NET_USER_ZS": "Utilisateurs d’Internet",
+    "IT_CEL_SETS_P2": "Abonnements mobiles",
+    "EG_ELC_ACCS_ZS": "Accès à l’électricité",
+    "EG_FEC_RNEW_ZS": "Énergies renouvelables",
+    "EN_GHG_CO2_PC_CE_AR5": "CO₂ par habitant",
+    "EN_ATM_PM25_MC_M3": "Particules fines PM2,5",
+    "FX_OWN_TOTL_ZS": "Adultes avec un compte",
+    "FX_OWN_TOTL_FE_ZS": "Femmes avec un compte"
+  },
+  "units": {
+    "years": "ans",
+    "per_1000": "‰",
+    "per_100": "pour 100",
+    "ugm3": "µg/m³",
+    "tonnes_per_capita": "t",
+    "usd": "$",
+    "usd_ppp": "$",
+    "index": "",
+    "percent": "%",
+    "count": ""
+  },
+  "trend": {
+    "favorable": "évolution favorable",
+    "unfavorable": "évolution défavorable",
+    "neutral": "indicateur neutre",
+    "points": "pt"
+  },
+  "home": {
+    "empty": "Les données ne sont pas encore publiées. Revenez après le prochain run hebdomadaire.",
+    "world": "Médiane des pays",
+    "countriesRanked": "{count, plural, one {# pays classé} other {# pays classés}}",
+    "source": "Source : Banque mondiale, licence CC BY 4.0.",
+    "dataYear": "donnée {year}",
+    "overOneYear": "sur 1 an",
+    "overFiveYears": "sur 5 ans",
+    "addToList": "Ajouter à Ma liste",
+    "share": "Partager",
+    "period": "Période",
+    "periods": { "5": "5A", "10": "10A", "20": "20A" },
+    "chartAlt": "{indicator} : médiane des pays de {from} à {to}, de {start} à {end}.",
+    "progressTitle": "Plus forts progrès",
+    "progressAll": "Voir tous les progrès",
+    "indicatorsTitle": "Indicateurs",
+    "indicatorsAll": "Voir les {count}",
+    "worldAverage": "moyenne mondiale",
+    "worldMedian": "Monde {value}",
+    "countriesCount": "{count, plural, one {# pays} other {# pays}}",
+    "footerTheme": "{theme}, {year}",
+    "view": "Vue",
+    "views": {
+      "ranking": "Classement",
+      "progress": "Progrès",
+      "newData": "Nouvelles données"
+    },
+    "tableTitle": {
+      "ranking": "Classement : {indicator}",
+      "progress": "Plus forts progrès sur 10 ans : {indicator}",
+      "newData": "Nouvelles données cette semaine : {indicator}"
+    },
+    "tableEmpty": "Aucune ligne pour cette vue.",
+    "columns": {
+      "rank": "Rang",
+      "country": "Pays",
+      "value": "Valeur",
+      "oneYear": "1 an",
+      "fiveYears": "5 ans",
+      "tenYears": "10 ans",
+      "region": "Région",
+      "curve": "Courbe sur 10 ans"
+    }
+  },
+  "footer": {
+    "tagline": "Merid, projet ouvert et gratuit, sans publicité",
+    "method": "Méthode",
+    "settings": "Réglages",
+    "rss": "Flux RSS",
+    "source": "Code source"
+  }
+}

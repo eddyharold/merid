@@ -1,0 +1,37 @@
+{
+  "name": "@merid/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "fixture": "node scripts/fixture.mjs",
+    "dev:fixture": "node scripts/fixture.mjs --dev",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@merid/application": "workspace:*",
+    "@merid/domain": "workspace:*",
+    "@merid/infrastructure": "workspace:*",
+    "flag-icons": "7.6.0",
+    "geist": "1.9.2",
+    "lucide-react": "1.84.0",
+    "next": "16.4.6",
+    "next-intl": "4.16.2",
+    "next-themes": "0.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@merid/config": "workspace:*",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "babel-plugin-react-compiler": "1.0.0",
+    "tailwindcss": "4.3.5"
+  }
+}

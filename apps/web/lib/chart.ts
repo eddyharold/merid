@@ -1,0 +1,95 @@
+export type SeriesPoint = readonly [year: number, value: number];
+
+export type ChartGeometry = {
+  width: number;
+  height: number;
+  line: string;
+  area: string;
+  ticks: ReadonlyArray<{ y: number; label: string }>;
+  years: ReadonlyArray<{ x: number; label: string }>;
+  last: { x: number; y: number };
+};
+
+const WIDTH = 828;
+const HEIGHT = 228;
+const PADDING = { right: 48, top: 8, bottom: 24 } as const;
+const TICK_COUNT = 4;
+const YEAR_LABEL_COUNT = 5;
+
+export function buildChart(
+  points: ReadonlyArray<SeriesPoint>,
+  locale: string,
+): ChartGeometry | undefined {
+  const first = points[0];
+  const last = points.at(-1);
+  if (!first || !last || points.length < 2) return undefined;
+
+  const values = points.map(([, value]) => value);
+  const [low, high] = niceRange(Math.min(...values), Math.max(...values));
+  const plotWidth = WIDTH - PADDING.right;
+  const plotHeight = HEIGHT - PADDING.top - PADDING.bottom;
+  const x = (index: number) => (index * plotWidth) / (points.length - 1);
+  const y = (value: number) => PADDING.top + (1 - (value - low) / (high - low)) * plotHeight;
+  const line = points
+    .map(
+      ([, value], index) =>
+        `${index === 0 ? "M" : "L"}${x(index).toFixed(1)} ${y(value).toFixed(1)}`,
+    )
+    .join(" ");
+  const baseline = HEIGHT - PADDING.bottom;
+  const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, notation: "compact" });
+
+  return {
+    width: WIDTH,
+    height: HEIGHT,
+    line,
+    area: `${line} L${x(points.length - 1).toFixed(1)} ${baseline} L0 ${baseline} Z`,
+    ticks: Array.from({ length: TICK_COUNT }, (_, index) => {
+      const value = low + ((high - low) * index) / (TICK_COUNT - 1);
+
+      return { y: y(value), label: format.format(value) };
+    }),
+    years: pickYearLabels(points, x),
+    last: { x: x(points.length - 1), y: y(last[1]) },
+  };
+}
+
+function pickYearLabels(
+  points: ReadonlyArray<SeriesPoint>,
+  x: (index: number) => number,
+): { x: number; label: string }[] {
+  const count = Math.min(YEAR_LABEL_COUNT, points.length);
+
+  return Array.from({ length: count }, (_, step) => {
+    const index = Math.round((step * (points.length - 1)) / (count - 1));
+
+    return { x: x(index), label: String(points[index]?.[0] ?? "") };
+  });
+}
+
+function niceRange(minimum: number, maximum: number): [number, number] {
+  const spread = maximum - minimum || Math.abs(maximum) * 0.1 || 1;
+  const margin = spread * 0.12;
+
+  return [minimum - margin, maximum + margin];
+}
+
+export function buildSparkline(points: ReadonlyArray<SeriesPoint>): string | undefined {
+  if (points.length < 2) return undefined;
+
+  const values = points.map(([, value]) => value);
+  const low = Math.min(...values);
+  const spread = Math.max(...values) - low || 1;
+  const width = 112;
+  const height = 28;
+  const pad = 3;
+
+  return points
+    .map(([, value], index) => {
+      const x = (index * (width - 4)) / (points.length - 1) + 2;
+      const y = pad + (1 - (value - low) / spread) * (height - pad * 2);
+
+      return `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(" ");
+}

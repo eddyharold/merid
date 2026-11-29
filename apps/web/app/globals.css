@@ -1,0 +1,108 @@
+@import "tailwindcss";
+@import "flag-icons/css/flag-icons.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Graphite tokens (ADR-0011, docs/conception/03-design-system.md §4.1) */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --subtle: #f8fafc;
+  --muted: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --fg: #1e293b;
+  --fg-2: #475569;
+  --fg-3: #64748b;
+  --primary: #2e5cff;
+  --primary-fg: #ffffff;
+  --accent: #2e5cff;
+  --accent-soft: #eaf0ff;
+  --new: #b45309;
+  --fav: #15803d;
+  --unfav: #dc2626;
+  --flat: #64748b;
+  --grid: #e2e8f0;
+}
+
+.dark {
+  --bg: #0c0d10;
+  --surface: #15171c;
+  --subtle: #111318;
+  --muted: #1c1f26;
+  --border: #262a33;
+  --border-strong: #353a45;
+  --fg: #e4e7eb;
+  --fg-2: #b4bcc8;
+  --fg-3: #9aa3b2;
+  --accent: #5b84ff;
+  --accent-soft: #18224a;
+  --new: #f5c542;
+  --fav: #4ade80;
+  --unfav: #f87171;
+  --flat: #9aa3b2;
+  --grid: #262a33;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-new: var(--new);
+  --color-fav: var(--fav);
+  --color-unfav: var(--unfav);
+  --color-flat: var(--flat);
+  --color-grid: var(--grid);
+  --font-sans: var(--font-geist-sans), "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.25rem;
+  --text-lead: 0.9375rem;
+  --text-lead--line-height: 1.5rem;
+  --text-display: 2rem;
+  --text-metric: 2.5rem;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
+@utility grid-cols-hero {
+  grid-template-columns: minmax(0, 1fr) 23.75rem;
+}
+
+@utility grid-cols-mini {
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+}
+
+@utility grid-cols-mrow {
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
+}
+
+@utility grid-cols-table {
+  grid-template-columns: 2rem minmax(0, 1fr) 8.75rem 6.5rem 6.5rem 6.5rem 12.75rem 7.5rem;
+}
