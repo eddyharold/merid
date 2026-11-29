@@ -82,7 +82,7 @@
     "world": "Médiane des pays",
     "countriesRanked": "{count, plural, one {# pays classé} other {# pays classés}}",
     "source": "Source : Banque mondiale, licence CC BY 4.0.",
-    "dataYear": "donnée {year}",
+    "dataYear": "Donnée {year}",
     "overOneYear": "sur 1 an",
     "overFiveYears": "sur 5 ans",
     "addToList": "Ajouter à Ma liste",
@@ -189,5 +189,89 @@
       "coverage": "Couverture",
       "year": "Année la plus récente"
     }
+  },
+  "ranking": {
+    "breadcrumb": "Indicateurs",
+    "dataYear": "Donnée {year}",
+    "compare": "Comparer des pays",
+    "addToList": "Ajouter à Ma liste",
+    "share": "Partager",
+    "kpis": {
+      "world": "Valeur mondiale",
+      "median": "Médiane des pays",
+      "top": "Pays en tête",
+      "covered": "Pays classés"
+    },
+    "kpiSub": {
+      "overFiveYears": "sur 5 ans",
+      "tiedAt": "à {value}",
+      "ofTotal": "sur {total}",
+      "year": "donnée {year}"
+    },
+    "distribution": {
+      "title": "Répartition des {count} pays",
+      "world": "Monde",
+      "alt": "Répartition des {count} pays en 20 tranches de valeurs égales, de {min} à {max}. Valeur mondiale : {world}.",
+      "note": "20 tranches de même largeur, de {min} à {max}. Le chiffre indique la tranche la plus peuplée."
+    },
+    "table": {
+      "label": "Classement des pays",
+      "viewLabel": "Vue",
+      "views": {
+        "ranking": "Classement",
+        "progress": "Progrès",
+        "newData": "Nouvelles données"
+      },
+      "regionLabel": "Région",
+      "incomeLabel": "Groupe de revenu",
+      "allRegions": "Toutes les régions",
+      "allIncomes": "Tous les revenus",
+      "csv": "CSV",
+      "csvHeader": ["Rang", "Pays", "Région", "Valeur", "Année"],
+      "empty": "Aucun pays ne correspond à ces filtres.",
+      "showAll": "Afficher les {count} pays",
+      "showLess": "Réduire la liste",
+      "columns": {
+        "rank": "Rang",
+        "country": "Pays",
+        "value": "Valeur",
+        "oneYear": "1 an",
+        "fiveYears": "5 ans",
+        "tenYears": "10 ans"
+      }
+    },
+    "gains": {
+      "title": "Plus forts progrès",
+      "period": "Période",
+      "periods": {
+        "5": "5 ans",
+        "10": "10 ans"
+      },
+      "subtitle": "Évolution favorable sur {years} ans",
+      "empty": "Aucun pays n’a progressé sur cette période."
+    },
+    "records": {
+      "title": "Records de la série",
+      "subtitle": "Plus haut niveau jamais enregistré",
+      "empty": "Aucun record sur cet indicateur.",
+      "badge": "Record"
+    },
+    "method": {
+      "title": "Méthode",
+      "items": [
+        "Dernière valeur des 10 dernières années.",
+        "Les valeurs de plus de 5 ans restent affichées mais sortent du classement.",
+        "Les ex æquo partagent le même rang.",
+        "La variation est en points pour les pourcentages, en % sinon."
+      ],
+      "code": "Code {code}, licence {license}.",
+      "read": "Lire la méthode complète"
+    },
+    "next": {
+      "title": "Prochaine mise à jour",
+      "text": "{date}, collecte hebdomadaire",
+      "coverage": "{covered} pays sur {total} ont une donnée {year}"
+    },
+    "notFound": "Cet indicateur n’existe pas."
   }
 }

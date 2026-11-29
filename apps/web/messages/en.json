@@ -189,5 +189,89 @@
       "coverage": "Coverage",
       "year": "Most recent year"
     }
+  },
+  "ranking": {
+    "breadcrumb": "Indicators",
+    "dataYear": "data {year}",
+    "compare": "Compare countries",
+    "addToList": "Add to My list",
+    "share": "Share",
+    "kpis": {
+      "world": "World value",
+      "median": "Country median",
+      "top": "Leading countries",
+      "covered": "Countries ranked"
+    },
+    "kpiSub": {
+      "overFiveYears": "over 5 years",
+      "tiedAt": "at {value}",
+      "ofTotal": "of {total}",
+      "year": "data {year}"
+    },
+    "distribution": {
+      "title": "Distribution of {count} countries",
+      "world": "World",
+      "alt": "Distribution of {count} countries across 20 equal value bins, from {min} to {max}. World value: {world}.",
+      "note": "20 bins of equal width, from {min} to {max}. The figure marks the most populated bin."
+    },
+    "table": {
+      "label": "Country ranking",
+      "viewLabel": "View",
+      "views": {
+        "ranking": "Ranking",
+        "progress": "Progress",
+        "newData": "New data"
+      },
+      "regionLabel": "Region",
+      "incomeLabel": "Income group",
+      "allRegions": "All regions",
+      "allIncomes": "All incomes",
+      "csv": "CSV",
+      "csvHeader": ["Rank", "Country", "Region", "Value", "Year"],
+      "empty": "No country matches these filters.",
+      "showAll": "Show all {count} countries",
+      "showLess": "Collapse the list",
+      "columns": {
+        "rank": "Rank",
+        "country": "Country",
+        "value": "Value",
+        "oneYear": "1 year",
+        "fiveYears": "5 years",
+        "tenYears": "10 years"
+      }
+    },
+    "gains": {
+      "title": "Biggest gains",
+      "period": "Period",
+      "periods": {
+        "5": "5 years",
+        "10": "10 years"
+      },
+      "subtitle": "Favorable change over {years} years",
+      "empty": "No country has improved over this period."
+    },
+    "records": {
+      "title": "Series records",
+      "subtitle": "Highest level ever recorded",
+      "empty": "No record on this indicator.",
+      "badge": "Record"
+    },
+    "method": {
+      "title": "Method",
+      "items": [
+        "Latest value of the last 10 years.",
+        "Values older than 5 years stay visible but leave the ranking.",
+        "Ties share the same rank.",
+        "Change is in points for percentages, in % otherwise."
+      ],
+      "code": "Code {code}, license {license}.",
+      "read": "Read the full method"
+    },
+    "next": {
+      "title": "Next update",
+      "text": "{date}, weekly collection",
+      "coverage": "{covered} of {total} countries have {year} data"
+    },
+    "notFound": "This indicator does not exist."
   }
 }

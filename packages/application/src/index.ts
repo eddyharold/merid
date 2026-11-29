@@ -71,3 +71,10 @@ export type {
 } from "./use-cases/get-home-overview";
 export { GetIndicatorsOverview } from "./use-cases/get-indicators-overview";
 export type { IndicatorOverviewRow, IndicatorsOverview } from "./use-cases/get-indicators-overview";
+export { GetIndicatorRanking } from "./use-cases/get-indicator-ranking";
+export type {
+  IndicatorRanking,
+  RankingDistribution,
+  RankingGroup,
+  RankingRow,
+} from "./use-cases/get-indicator-ranking";

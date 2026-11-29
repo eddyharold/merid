@@ -14,6 +14,7 @@ import type { DataGridFeatures } from "@/components/reui/data-grid/data-grid";
 import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
 import { Rank } from "@/components/rank";
 import { Sparkline } from "@/components/sparkline";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trend } from "@/components/trend";
 import type { TrendLabels } from "@/components/trend";
 import type { FormattedChange } from "@/lib/format";
@@ -146,19 +147,15 @@ export function HomeTable({
       <div className="mt-10 mb-2 flex min-h-10 flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold leading-7 tracking-tight">{titles[view]}</h2>
 
-        <div className="inline-flex gap-0.5" role="group" aria-label={viewLabel}>
-          {TABLE_VIEWS.map((candidate) => (
-            <button
-              key={candidate}
-              type="button"
-              aria-pressed={candidate === view}
-              onClick={() => setView(candidate)}
-              className="flex h-7 cursor-pointer items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-foreground-3 hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
-            >
-              {viewNames[candidate]}
-            </button>
-          ))}
-        </div>
+        <Tabs value={view} onValueChange={(value) => setView(value as TableView)}>
+          <TabsList aria-label={viewLabel}>
+            {TABLE_VIEWS.map((candidate) => (
+              <TabsTrigger key={candidate} value={candidate}>
+                {viewNames[candidate]}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       </div>
 
       <DataGrid

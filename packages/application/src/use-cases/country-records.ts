@@ -10,7 +10,9 @@ export type Change = { value: number; kind: ChangeKind };
 
 export type CountryRecord = {
   country: { code: AreaCode; iso2: string | undefined; name: string };
+  regionCode: AreaCode | undefined;
   regionName: string | undefined;
+  incomeCode: AreaCode | undefined;
   entries: Readonly<Record<string, CountryIndicatorEntry>>;
 };
 
@@ -29,7 +31,9 @@ export async function loadCountryRecords(
     return [
       {
         country: { code: area.code, iso2: area.iso2, name: area.name },
+        regionCode: area.regionCode,
         regionName: area.regionCode ? namesByCode.get(area.regionCode) : undefined,
+        incomeCode: area.incomeCode,
         entries: file.indicators,
       },
     ];
