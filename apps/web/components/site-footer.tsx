@@ -4,13 +4,13 @@ import { wrapClass } from "@/components/button-classes";
 import { Link } from "@/i18n/navigation";
 
 const SOURCE_CODE_URL = "https://github.com/merid-data/merid";
-const linkClass = "hover:text-fg";
+const linkClass = "hover:text-foreground";
 
 export async function SiteFooter() {
   const t = await getTranslations("footer");
 
   return (
-    <footer className="min-h-24 border-t border-border text-caption text-fg-3">
+    <footer className="min-h-24 border-t border-border text-caption text-foreground-3">
       <div className={`${wrapClass} flex min-h-24 flex-wrap items-center justify-between gap-4`}>
         <span>{t("tagline")}</span>
 

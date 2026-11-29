@@ -83,13 +83,13 @@ export async function FeaturedCard({
   return (
     <article className={`${cardClass} flex min-h-105 flex-col p-4 md:p-6`}>
       <div className="flex items-center gap-3">
-        <span className="flex size-10 flex-none items-center justify-center rounded-lg bg-muted text-fg-2">
+        <span className="flex size-10 flex-none items-center justify-center rounded-lg bg-muted text-foreground-2">
           <ThemeIcon themeId={featured.themeId} />
         </span>
 
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold leading-6">{indicator}</h2>
-          <p className="flex items-center text-xs font-medium text-fg-3">
+          <p className="flex items-center text-xs font-medium text-foreground-3">
             {t("home.world")}
             <span className="mx-2 inline-block h-3 w-px bg-border-strong" aria-hidden="true" />
             {t("home.countriesRanked", { count: featured.rankedCount })}
@@ -108,7 +108,7 @@ export async function FeaturedCard({
         <span className="font-mono text-display font-semibold leading-9 tracking-tight tabular-nums md:text-metric md:leading-11">
           {value.text}
           {value.unit && (
-            <span className="ms-1 font-sans text-base md:text-xl font-medium tracking-normal text-fg-3">
+            <span className="ms-1 font-sans text-base md:text-xl font-medium tracking-normal text-foreground-3">
               {value.unit}
             </span>
           )}
@@ -116,7 +116,7 @@ export async function FeaturedCard({
 
         {change && <Trend change={change} labels={labels.trendLabels} />}
 
-        <span className="text-caption text-fg-3">
+        <span className="text-caption text-foreground-3">
           {t("home.overOneYear")}, {t("home.dataYear", { year: featured.year })}
         </span>
       </div>
@@ -127,7 +127,7 @@ export async function FeaturedCard({
         periodNames={{ 5: t("home.periods.5"), 10: t("home.periods.10"), 20: t("home.periods.20") }}
       />
 
-      <p className="mt-2 text-xs font-medium text-fg-3">{t("home.source")}</p>
+      <p className="mt-2 text-xs font-medium text-foreground-3">{t("home.source")}</p>
     </article>
   );
 }
@@ -146,7 +146,7 @@ export async function ProgressCard({
     <aside className={`${cardClass} flex min-h-105 flex-col p-5`}>
       <div className="flex h-8 items-center justify-between">
         <h2 className="text-base font-semibold leading-6">{t("home.progressTitle")}</h2>
-        <span className="text-xs font-semibold text-fg-3">{t("home.overFiveYears")}</span>
+        <span className="text-xs font-semibold text-foreground-3">{t("home.overFiveYears")}</span>
       </div>
 
       <ul className="mt-2 list-none p-0">
@@ -170,7 +170,7 @@ export async function ProgressCard({
                 <div className="truncate font-semibold">
                   {labels.countryName(item.country.iso2, item.country.name)}
                 </div>
-                <div className="truncate text-xs font-medium text-fg-3">
+                <div className="truncate text-xs font-medium text-foreground-3">
                   {t(`indicators.${toMessageKey(item.indicatorId)}`)}
                 </div>
               </div>
@@ -206,7 +206,7 @@ export async function IndicatorCards({
         return (
           <article key={card.indicatorId} className={`${cardClass} flex min-h-55 flex-col p-4`}>
             <div className="flex h-10 items-center gap-2.5">
-              <span className="flex size-10 flex-none items-center justify-center rounded-lg bg-muted text-fg-2">
+              <span className="flex size-10 flex-none items-center justify-center rounded-lg bg-muted text-foreground-2">
                 <ThemeIcon themeId={card.themeId} />
               </span>
               <h3 className="min-w-0 flex-1 text-caption font-semibold">
@@ -246,14 +246,18 @@ export async function IndicatorCards({
                     <div className="font-mono text-2xl font-semibold tracking-tight">
                       {fmt(card.worldValue ?? 0)}
                     </div>
-                    <div className="text-xs font-medium text-fg-3">{t("home.worldAverage")}</div>
+                    <div className="text-xs font-medium text-foreground-3">
+                      {t("home.worldAverage")}
+                    </div>
                   </div>
                 </div>
 
                 {change5y && (
                   <div className="mt-2.5 flex items-center gap-2">
                     <Trend change={change5y} labels={labels.trendLabels} />
-                    <span className="text-xs font-medium text-fg-3">{t("home.overFiveYears")}</span>
+                    <span className="text-xs font-medium text-foreground-3">
+                      {t("home.overFiveYears")}
+                    </span>
                   </div>
                 )}
               </>
@@ -289,7 +293,7 @@ export async function IndicatorCards({
               </ul>
             )}
 
-            <div className="mt-auto flex items-center justify-between border-t border-border pt-2.5 text-xs text-fg-3">
+            <div className="mt-auto flex items-center justify-between border-t border-border pt-2.5 text-xs text-foreground-3">
               <span>
                 {t("home.footerTheme", { theme: t(`themes.${card.themeId}`), year: card.year })}
               </span>

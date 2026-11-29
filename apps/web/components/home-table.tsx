@@ -45,7 +45,7 @@ export function HomeTable({
         <Trend change={change} labels={trendLabels} />
       </span>
     ) : (
-      <span className="justify-self-end text-fg-3">n.d.</span>
+      <span className="justify-self-end text-foreground-3">n.d.</span>
     );
 
   return (
@@ -60,7 +60,7 @@ export function HomeTable({
               type="button"
               aria-pressed={candidate === view}
               onClick={() => setView(candidate)}
-              className="flex h-7 cursor-pointer items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-fg-3 hover:text-fg aria-pressed:bg-muted aria-pressed:text-fg"
+              className="flex h-7 cursor-pointer items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-foreground-3 hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
             >
               {viewNames[candidate]}
             </button>
@@ -74,7 +74,7 @@ export function HomeTable({
       >
         <div
           role="row"
-          className={`${GRID_COLUMNS} h-10 bg-subtle text-xs font-semibold text-fg-3`}
+          className={`${GRID_COLUMNS} h-10 bg-subtle text-xs font-semibold text-foreground-3`}
         >
           <span role="columnheader">#</span>
           <span role="columnheader">{columns.country}</span>
@@ -96,7 +96,7 @@ export function HomeTable({
           </span>
         </div>
 
-        {rows.length === 0 && <p className="p-6 text-fg-3">{emptyLabel}</p>}
+        {rows.length === 0 && <p className="p-6 text-foreground-3">{emptyLabel}</p>}
         {rows.map((row) => (
           <Row key={row.key} row={row} trend={trend} />
         ))}
@@ -114,7 +114,7 @@ function Row({
 }) {
   return (
     <div role="row" className={`${GRID_COLUMNS} h-13 border-t border-border`}>
-      <span role="cell" className="font-mono text-fg-3">
+      <span role="cell" className="font-mono text-foreground-3">
         <Hash className="me-0.5 inline size-3 opacity-50" strokeWidth={2} aria-hidden="true" />
         {row.rank}
       </span>
@@ -125,7 +125,7 @@ function Row({
       <span role="cell" className="justify-self-end text-end">
         <span className="font-mono font-semibold tabular-nums">{row.value.text}</span>{" "}
         <span
-          className={`text-xs font-medium ${row.isNewData ? "font-semibold text-new" : "text-fg-3"}`}
+          className={`text-xs font-medium ${row.isNewData ? "font-semibold text-new" : "text-foreground-3"}`}
         >
           {row.year}
         </span>
@@ -135,7 +135,7 @@ function Row({
       {trend(row.change5y)}
       {trend(row.change10y)}
 
-      <span role="cell" className="truncate text-caption text-fg-3">
+      <span role="cell" className="truncate text-caption text-foreground-3">
         {row.region}
       </span>
 

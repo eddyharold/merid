@@ -5,17 +5,17 @@
 
 /* Graphite tokens (ADR-0011, docs/conception/03-design-system.md §4.1) */
 :root {
-  --bg: #ffffff;
+  --background: #ffffff;
   --surface: #ffffff;
   --subtle: #f8fafc;
   --muted: #f1f5f9;
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
-  --fg: #1e293b;
-  --fg-2: #475569;
-  --fg-3: #64748b;
+  --foreground: #1e293b;
+  --foreground-2: #475569;
+  --foreground-3: #64748b;
   --primary: #2e5cff;
-  --primary-fg: #ffffff;
+  --primary-foreground: #ffffff;
   --accent: #2e5cff;
   --accent-soft: #eaf0ff;
   --new: #b45309;
@@ -26,15 +26,15 @@
 }
 
 .dark {
-  --bg: #0c0d10;
+  --background: #0c0d10;
   --surface: #15171c;
   --subtle: #111318;
   --muted: #1c1f26;
   --border: #262a33;
   --border-strong: #353a45;
-  --fg: #e4e7eb;
-  --fg-2: #b4bcc8;
-  --fg-3: #9aa3b2;
+  --foreground: #e4e7eb;
+  --foreground-2: #b4bcc8;
+  --foreground-3: #9aa3b2;
   --accent: #5b84ff;
   --accent-soft: #18224a;
   --new: #f5c542;
@@ -45,17 +45,17 @@
 }
 
 @theme inline {
-  --color-bg: var(--bg);
+  --color-background: var(--background);
   --color-surface: var(--surface);
   --color-subtle: var(--subtle);
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
-  --color-fg: var(--fg);
-  --color-fg-2: var(--fg-2);
-  --color-fg-3: var(--fg-3);
+  --color-foreground: var(--foreground);
+  --color-foreground-2: var(--foreground-2);
+  --color-foreground-3: var(--foreground-3);
   --color-primary: var(--primary);
-  --color-primary-fg: var(--primary-fg);
+  --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-new: var(--new);
@@ -77,8 +77,8 @@
 
 @layer base {
   html {
-    background: var(--bg);
-    color: var(--fg);
+    background: var(--background);
+    color: var(--foreground);
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {

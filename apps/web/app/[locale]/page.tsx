@@ -121,7 +121,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </section>
           </>
         ) : (
-          <p className={`${wrapClass} py-24 text-center text-fg-3`}>{t("home.empty")}</p>
+          <p className={`${wrapClass} py-24 text-center text-foreground-3`}>{t("home.empty")}</p>
         )}
       </main>
 

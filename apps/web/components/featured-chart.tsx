@@ -42,7 +42,11 @@ export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
               className="stroke-grid"
               strokeDasharray="3 4"
             />
-            <text x={geometry.width - 40} y={tick.y + 4} className="fill-fg-3 font-mono text-micro">
+            <text
+              x={geometry.width - 40}
+              y={tick.y + 4}
+              className="fill-foreground-3 font-mono text-micro"
+            >
               {tick.label}
             </text>
           </g>
@@ -70,7 +74,7 @@ export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
             x={year.x}
             y={geometry.height - 6}
             textAnchor="middle"
-            className="fill-fg-3 font-mono text-micro"
+            className="fill-foreground-3 font-mono text-micro"
           >
             {year.label}
           </text>
@@ -85,7 +89,7 @@ export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
               type="button"
               aria-pressed={candidate.period === chart.period}
               onClick={() => setSelected(candidate.period)}
-              className="flex h-7 cursor-pointer items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-fg-3 hover:text-fg aria-pressed:bg-muted aria-pressed:text-fg"
+              className="flex h-7 cursor-pointer items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-foreground-3 hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
             >
               {periodNames[candidate.period]}
             </button>

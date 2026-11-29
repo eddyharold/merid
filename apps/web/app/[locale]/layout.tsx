@@ -36,7 +36,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
-      <body className="m-0 min-w-80 bg-bg font-sans text-sm text-fg">
+      <body className="m-0 min-w-80 bg-background font-sans text-sm text-foreground">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <NextIntlClientProvider>{children}</NextIntlClientProvider>
         </ThemeProvider>

@@ -13,14 +13,14 @@ import { routing } from "@/i18n/routing";
 import type { Locale } from "@/i18n/routing";
 
 const navLinkClass =
-  "flex h-9 items-center whitespace-nowrap text-lead font-semibold text-fg-3 hover:text-fg";
+  "flex h-9 items-center whitespace-nowrap text-lead font-semibold text-foreground-3 hover:text-foreground";
 
 export async function SiteHeader({ locale }: { locale: Locale }) {
   const t = await getTranslations("nav");
   const otherLocale = routing.locales.find((candidate) => candidate !== locale) ?? locale;
 
   return (
-    <header className="h-16 border-b border-border bg-bg">
+    <header className="h-16 border-b border-border bg-background">
       <div className={`${wrapClass} flex h-16 items-center gap-6`}>
         <Link href="/" className="flex items-center gap-2 text-xl font-bold tracking-tight">
           <svg
@@ -29,7 +29,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
             strokeWidth={1.75}
             aria-hidden="true"
           >
-            <circle className="stroke-fg" cx="13" cy="13" r="11" />
+            <circle className="stroke-foreground" cx="13" cy="13" r="11" />
             <ellipse className="stroke-accent" cx="13" cy="13" rx="4.5" ry="11" />
           </svg>
           Merid
@@ -52,7 +52,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
           </Link>
         </nav>
 
-        <div className="mx-auto hidden h-10 min-w-0 max-w-120 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap rounded-md bg-muted px-3 text-fg-3 md:flex">
+        <div className="mx-auto hidden h-10 min-w-0 max-w-120 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap rounded-md bg-muted px-3 text-foreground-3 md:flex">
           <Search className="size-4 flex-none" aria-hidden="true" />
           {t("search")}
           <kbd className="ms-auto rounded border border-border-strong px-1.5 font-mono text-micro">
@@ -65,7 +65,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
             href="/"
             className="me-2 hidden items-center gap-1.5 whitespace-nowrap font-semibold xl:flex"
           >
-            <Info className="size-4 text-fg-3" aria-hidden="true" />
+            <Info className="size-4 text-foreground-3" aria-hidden="true" />
             {t("howItWorks")}
           </Link>
 

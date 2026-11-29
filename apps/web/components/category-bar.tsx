@@ -6,9 +6,9 @@ import { THEME_IDS } from "@merid/domain";
 import { wrapClass } from "@/components/button-classes";
 import { Link } from "@/i18n/navigation";
 
-const activeClass = "border-fg text-fg";
+const activeClass = "border-foreground text-foreground";
 const itemClass =
-  "-mb-px flex h-13 flex-none items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent font-medium text-fg-3 hover:text-fg";
+  "-mb-px flex h-13 flex-none items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent font-medium text-foreground-3 hover:text-foreground";
 
 export async function CategoryBar() {
   const t = await getTranslations();
