@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Link } from "@/i18n/navigation";
 import type { FormattedChange } from "@/lib/format";
 import type { RankingRowView } from "@/lib/ranking-view";
 
@@ -117,7 +118,12 @@ export function RankingTable({ rows, regions, incomes, trendLabels, initialRows,
           <Flag iso2={row.original.iso2} />
 
           <span className="min-w-0">
-            <span className="block truncate font-semibold">{row.original.name}</span>
+            <Link
+              href={`/pays/${row.original.key}`}
+              className="block truncate font-semibold hover:underline"
+            >
+              {row.original.name}
+            </Link>
             <span className="block truncate text-xs text-foreground-3">{row.original.region}</span>
           </span>
         </span>

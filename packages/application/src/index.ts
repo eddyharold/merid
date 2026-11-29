@@ -78,3 +78,10 @@ export type {
   RankingGroup,
   RankingRow,
 } from "./use-cases/get-indicator-ranking";
+export { GetCountryProfile } from "./use-cases/get-country-profile";
+export type {
+  CountryProfile,
+  ProfileCountry,
+  ProfileIndicator,
+  ProfileNews,
+} from "./use-cases/get-country-profile";

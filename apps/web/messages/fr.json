@@ -273,5 +273,74 @@
       "coverage": "{covered} pays sur {total} ont une donnée {year}"
     },
     "notFound": "Cet indicateur n’existe pas."
+  },
+  "country": {
+    "breadcrumb": "Pays",
+    "compare": "Comparer",
+    "addToList": "Ajouter à Ma liste",
+    "share": "Partager",
+    "keyLabel": "Choisir l’indicateur du graphique",
+    "periodLabel": "Période",
+    "comparison": "Comparaison",
+    "source": "Source : Banque mondiale, licence CC BY 4.0.",
+    "groups": {
+      "region": "Région",
+      "income": "Revenu",
+      "world": "Monde"
+    },
+    "ofTotal": "sur {total}",
+    "dataYear": "donnée {year}",
+    "chartAlt": "{indicator} de {from} à {to} : de {start} à {end}.",
+    "list": {
+      "title": "Tous les indicateurs",
+      "sortLabel": "Tri",
+      "sorts": {
+        "theme": "Par thème",
+        "rank": "Par rang"
+      },
+      "empty": "Aucune donnée pour ce pays.",
+      "stale": "donnée ancienne",
+      "score": "{better} sur {scored} mieux que le monde",
+      "columns": {
+        "indicator": "Indicateur",
+        "value": "Valeur",
+        "rank": "Rang",
+        "oneYear": "1 an",
+        "fiveYears": "5 ans",
+        "tenYears": "10 ans"
+      }
+    },
+    "news": {
+      "title": "Actualités",
+      "all": "Tout voir",
+      "empty": "Aucune actualité pour ce pays."
+    },
+    "similar": {
+      "title": "Pays semblables",
+      "subtitle": "Même niveau de revenu et de population"
+    },
+    "neighbors": {
+      "title": "Voisins"
+    }
+  },
+  "news": {
+    "types": {
+      "new_data": "Données",
+      "rank_change": "Rang",
+      "milestone": "Palier",
+      "record": "Record",
+      "neighbor_overtake": "Voisin",
+      "regional_lead": "Région",
+      "revision": "Révision"
+    },
+    "text": {
+      "new_data": "Nouvelle donnée {year} pour {indicator}.",
+      "rank_change": "{direction, select, up {Gain} other {Perte}} de {places, plural, one {# place} other {# places}} pour {indicator} : {rank}ᵉ sur {total}.",
+      "milestone": "{kind, select, top {Entrée dans le top {top} pour {indicator}.} other {{indicator} dépasse {threshold}.}}",
+      "record": "Record de la série pour {indicator} : {value}.",
+      "neighbor_overtake": "Dépasse {neighbor} pour {indicator}.",
+      "regional_lead": "En tête de {region} pour {indicator}.",
+      "revision": "Valeur révisée pour {indicator} : de {oldValue} à {newValue}."
+    }
   }
 }

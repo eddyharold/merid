@@ -17,6 +17,7 @@ import { Sparkline } from "@/components/sparkline";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trend } from "@/components/trend";
 import type { TrendLabels } from "@/components/trend";
+import { Link } from "@/i18n/navigation";
 import type { FormattedChange } from "@/lib/format";
 import { TABLE_VIEWS } from "@/lib/home-view";
 import type { TableRowView, TableView, TableViews } from "@/lib/home-view";
@@ -70,7 +71,9 @@ export function HomeTable({
       cell: ({ row }) => (
         <span className="flex min-w-0 items-center gap-2.5 font-semibold">
           <Flag iso2={row.original.iso2} />
-          <span className="truncate">{row.original.name}</span>
+          <Link href={`/pays/${row.original.key}`} className="truncate hover:underline">
+            {row.original.name}
+          </Link>
         </span>
       ),
     },

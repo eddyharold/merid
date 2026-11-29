@@ -273,5 +273,74 @@
       "coverage": "{covered} of {total} countries have {year} data"
     },
     "notFound": "This indicator does not exist."
+  },
+  "country": {
+    "breadcrumb": "Countries",
+    "compare": "Compare",
+    "addToList": "Add to My list",
+    "share": "Share",
+    "keyLabel": "Choose the chart indicator",
+    "periodLabel": "Period",
+    "comparison": "Comparison",
+    "source": "Source: World Bank, CC BY 4.0 license.",
+    "groups": {
+      "region": "Region",
+      "income": "Income",
+      "world": "World"
+    },
+    "ofTotal": "of {total}",
+    "dataYear": "data {year}",
+    "chartAlt": "{indicator} from {from} to {to}: from {start} to {end}.",
+    "list": {
+      "title": "All indicators",
+      "sortLabel": "Sort",
+      "sorts": {
+        "theme": "By theme",
+        "rank": "By rank"
+      },
+      "empty": "No data for this country.",
+      "stale": "old data",
+      "score": "{better} of {scored} better than the world",
+      "columns": {
+        "indicator": "Indicator",
+        "value": "Value",
+        "rank": "Rank",
+        "oneYear": "1 year",
+        "fiveYears": "5 years",
+        "tenYears": "10 years"
+      }
+    },
+    "news": {
+      "title": "News",
+      "all": "See all",
+      "empty": "No news for this country."
+    },
+    "similar": {
+      "title": "Similar countries",
+      "subtitle": "Same income level and population"
+    },
+    "neighbors": {
+      "title": "Neighbors"
+    }
+  },
+  "news": {
+    "types": {
+      "new_data": "Data",
+      "rank_change": "Rank",
+      "milestone": "Milestone",
+      "record": "Record",
+      "neighbor_overtake": "Neighbor",
+      "regional_lead": "Region",
+      "revision": "Revision"
+    },
+    "text": {
+      "new_data": "New {year} data for {indicator}.",
+      "rank_change": "{direction, select, up {Up} other {Down}} {places, plural, one {# place} other {# places}} for {indicator}: {rank} of {total}.",
+      "milestone": "{kind, select, top {Enters the top {top} for {indicator}.} other {{indicator} passes {threshold}.}}",
+      "record": "Series record for {indicator}: {value}.",
+      "neighbor_overtake": "Overtakes {neighbor} for {indicator}.",
+      "regional_lead": "Leads {region} for {indicator}.",
+      "revision": "Revised value for {indicator}: from {oldValue} to {newValue}."
+    }
   }
 }
