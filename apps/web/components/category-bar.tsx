@@ -26,7 +26,9 @@ export async function CategoryBar() {
         <Link href="/" className={itemClass}>
           {t("categories.newcomers")}
         </Link>
+
         <span className="h-4 w-px flex-none bg-border-strong" />
+
         {THEME_IDS.map((themeId) => (
           <Link key={themeId} href="/" className={itemClass}>
             {t(`themes.${themeId}`)}

@@ -63,6 +63,7 @@ export async function FeaturedCard({
 }) {
   const labels = await useLabels(locale);
   const { t } = labels;
+
   const indicator = t(`indicators.${toMessageKey(featured.indicatorId)}`);
   const value = formatValue(
     featured.value,
@@ -71,6 +72,7 @@ export async function FeaturedCard({
     locale,
     labels.unitLabels,
   );
+
   const change =
     featured.change1y &&
     formatChange(featured.change1y, featured.direction, featured.unit, locale, labels.pointsLabel);
@@ -84,6 +86,7 @@ export async function FeaturedCard({
         <span className="flex size-10 flex-none items-center justify-center rounded-lg bg-muted text-fg-2">
           <ThemeIcon themeId={featured.themeId} />
         </span>
+
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold leading-6">{indicator}</h2>
           <p className="flex items-center text-xs font-medium text-fg-3">
@@ -92,6 +95,7 @@ export async function FeaturedCard({
             {t("home.countriesRanked", { count: featured.rankedCount })}
           </p>
         </div>
+
         <button type="button" className={iconButtonClass} aria-label={t("home.addToList")}>
           <Star className="size-4" aria-hidden="true" />
         </button>
@@ -99,6 +103,7 @@ export async function FeaturedCard({
           <Share className="size-4" aria-hidden="true" />
         </button>
       </div>
+
       <div className="mt-3 flex flex-wrap items-baseline gap-3">
         <span className="font-mono text-display font-semibold leading-9 tracking-tight tabular-nums md:text-metric md:leading-11">
           {value.text}
@@ -108,16 +113,20 @@ export async function FeaturedCard({
             </span>
           )}
         </span>
+
         {change && <Trend change={change} labels={labels.trendLabels} />}
+
         <span className="text-caption text-fg-3">
           {t("home.overOneYear")}, {t("home.dataYear", { year: featured.year })}
         </span>
       </div>
+
       <FeaturedChart
         charts={charts}
         periodLabel={t("home.period")}
         periodNames={{ 5: t("home.periods.5"), 10: t("home.periods.10"), 20: t("home.periods.20") }}
       />
+
       <p className="mt-2 text-xs font-medium text-fg-3">{t("home.source")}</p>
     </article>
   );
@@ -139,6 +148,7 @@ export async function ProgressCard({
         <h2 className="text-base font-semibold leading-6">{t("home.progressTitle")}</h2>
         <span className="text-xs font-semibold text-fg-3">{t("home.overFiveYears")}</span>
       </div>
+
       <ul className="mt-2 list-none p-0">
         {progress.map((item) => {
           const change = formatChange(
@@ -155,6 +165,7 @@ export async function ProgressCard({
               className="grid grid-cols-mini items-center gap-x-2.5 border-t border-border py-2.75 first:border-t-0"
             >
               <Flag iso2={item.country.iso2} />
+
               <div className="min-w-0">
                 <div className="truncate font-semibold">
                   {labels.countryName(item.country.iso2, item.country.name)}
@@ -202,6 +213,7 @@ export async function IndicatorCards({
                 {t(`indicators.${toMessageKey(card.indicatorId)}`)}
               </h3>
             </div>
+
             {isGauge ? (
               <>
                 <div className="mt-3 flex items-center gap-3">
@@ -229,6 +241,7 @@ export async function IndicatorCards({
                       strokeDasharray={`${card.worldValue ?? 0} 100`}
                     />
                   </svg>
+
                   <div>
                     <div className="font-mono text-2xl font-semibold tracking-tight">
                       {fmt(card.worldValue ?? 0)}
@@ -236,6 +249,7 @@ export async function IndicatorCards({
                     <div className="text-xs font-medium text-fg-3">{t("home.worldAverage")}</div>
                   </div>
                 </div>
+
                 {change5y && (
                   <div className="mt-2.5 flex items-center gap-2">
                     <Trend change={change5y} labels={labels.trendLabels} />
@@ -274,6 +288,7 @@ export async function IndicatorCards({
                 })}
               </ul>
             )}
+
             <div className="mt-auto flex items-center justify-between border-t border-border pt-2.5 text-xs text-fg-3">
               <span>
                 {t("home.footerTheme", { theme: t(`themes.${card.themeId}`), year: card.year })}

@@ -36,7 +36,9 @@ export function HomeTable({
   trendLabels,
 }: Props) {
   const [view, setView] = useState<TableView>("ranking");
+
   const rows = views[view];
+
   const trend = (change: FormattedChange | undefined, emphasised = false) =>
     change ? (
       <span className={`justify-self-end ${emphasised ? "font-bold" : ""}`}>
@@ -50,6 +52,7 @@ export function HomeTable({
     <>
       <div className="mt-10 mb-2 flex min-h-10 flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold leading-7 tracking-tight">{titles[view]}</h2>
+
         <div className="inline-flex gap-0.5" role="group" aria-label={viewLabel}>
           {TABLE_VIEWS.map((candidate) => (
             <button
@@ -92,6 +95,7 @@ export function HomeTable({
             {columns.curve}
           </span>
         </div>
+
         {rows.length === 0 && <p className="p-6 text-fg-3">{emptyLabel}</p>}
         {rows.map((row) => (
           <Row key={row.key} row={row} trend={trend} />
@@ -126,12 +130,15 @@ function Row({
           {row.year}
         </span>
       </span>
+
       {trend(row.change1y)}
       {trend(row.change5y)}
       {trend(row.change10y)}
+
       <span role="cell" className="truncate text-caption text-fg-3">
         {row.region}
       </span>
+
       {row.sparkline ? (
         <svg
           className="justify-self-end"

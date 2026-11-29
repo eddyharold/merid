@@ -31,6 +31,7 @@ export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
             <stop offset="1" stopColor="var(--accent)" stopOpacity={0} />
           </linearGradient>
         </defs>
+
         {geometry.ticks.map((tick) => (
           <g key={tick.label}>
             <line
@@ -46,6 +47,7 @@ export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
             </text>
           </g>
         ))}
+
         <path d={geometry.area} fill="url(#featured-area)" />
         <path
           d={geometry.line}
@@ -61,6 +63,7 @@ export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
           className="fill-accent stroke-surface"
           strokeWidth={2}
         />
+
         {geometry.years.map((year) => (
           <text
             key={year.label}
@@ -73,6 +76,7 @@ export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
           </text>
         ))}
       </svg>
+
       <div className="mt-2 flex justify-end" role="group" aria-label={periodLabel}>
         <div className="inline-flex gap-0.5">
           {charts.map((candidate) => (

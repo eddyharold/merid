@@ -34,12 +34,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
 
   const [t, overview] = await Promise.all([getTranslations(), loadHomeOverview()]);
+
   const { featured } = overview ?? {};
   const display = new Intl.DisplayNames([locale], { type: "region" });
   const unitLabels = Object.fromEntries(UNITS.map((unit) => [unit, t(`units.${unit}`)])) as Record<
     Unit,
     string
   >;
+
   const indicatorName = featured ? t(`indicators.${toMessageKey(featured.indicatorId)}`) : "";
   const tableViews =
     overview && featured
@@ -60,7 +62,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <SiteHeader locale={locale} />
+
       <CategoryBar />
+
       <main>
         {overview && featured && tableViews ? (
           <>
@@ -70,16 +74,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <ProgressCard progress={overview.progress} locale={locale} />
               </div>
             </section>
+
             <section className={wrapClass}>
               <div className="mt-10 mb-2 flex min-h-10 items-center justify-between gap-3">
                 <h2 className="text-xl font-semibold leading-7 tracking-tight">
                   {t("home.indicatorsTitle")}
                 </h2>
+
                 <Link href="/" className="text-caption font-semibold text-accent">
                   {t("home.indicatorsAll", { count: overview.indicatorCount })}
                 </Link>
               </div>
+
               <IndicatorCards cards={overview.cards} locale={locale} />
+
               <HomeTable
                 views={tableViews}
                 titles={{
@@ -116,7 +124,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <p className={`${wrapClass} py-24 text-center text-fg-3`}>{t("home.empty")}</p>
         )}
       </main>
+
       <div className="h-12" />
+
       <SiteFooter />
     </>
   );

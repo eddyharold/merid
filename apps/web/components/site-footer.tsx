@@ -13,6 +13,7 @@ export async function SiteFooter() {
     <footer className="min-h-24 border-t border-border text-caption text-fg-3">
       <div className={`${wrapClass} flex min-h-24 flex-wrap items-center justify-between gap-4`}>
         <span>{t("tagline")}</span>
+
         <span className="flex gap-5">
           <Link href="/" className={linkClass}>
             {t("method")}

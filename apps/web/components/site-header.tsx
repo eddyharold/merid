@@ -34,7 +34,9 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
           </svg>
           Merid
         </Link>
+
         <span className="hidden h-5 w-px flex-none bg-border-strong md:block" />
+
         <nav className="hidden gap-5 md:flex" aria-label={t("main")}>
           <Link href="/" className={navLinkClass}>
             {t("countries")}
@@ -49,6 +51,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
             {t("news")}
           </Link>
         </nav>
+
         <div className="mx-auto hidden h-10 min-w-0 max-w-120 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap rounded-md bg-muted px-3 text-fg-3 md:flex">
           <Search className="size-4 flex-none" aria-hidden="true" />
           {t("search")}
@@ -56,6 +59,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
             /
           </kbd>
         </div>
+
         <div className="ms-auto flex flex-none items-center gap-2 md:ms-0">
           <Link
             href="/"
@@ -64,6 +68,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
             <Info className="size-4 text-fg-3" aria-hidden="true" />
             {t("howItWorks")}
           </Link>
+
           <ThemeToggle label={t("theme")} />
           <Link href="/" locale={otherLocale} className={buttonClass} aria-label={t("language")}>
             <Globe className="size-4" aria-hidden="true" />
@@ -73,6 +78,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
             <Star className="size-4" aria-hidden="true" />
             {t("myList")}
           </Link>
+
           <button type="button" className={`${iconButtonClass} md:hidden`} aria-label={t("menu")}>
             <Menu className="size-5" aria-hidden="true" />
           </button>
