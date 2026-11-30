@@ -1,6 +1,36 @@
 # Merid
 
-Site open source (MIT), gratuit et multilingue (FR/EN) qui situe chaque pays sur 23 indicateurs de la Banque mondiale (API Data360). Chaque semaine, il publie des actualités des données générées automatiquement.
+**Situer chaque pays sur les grands indicateurs du développement.**
+
+Merid est un site open source (MIT), gratuit et multilingue (français et anglais). Pour chaque pays, il montre où il se place parmi les autres, comment il évolue et à qui il ressemble. Chaque semaine, il publie des « actualités des données » : qui progresse, qui recule, quelles valeurs ont été révisées.
+
+## Ce que l'on y trouve
+
+- **Une fiche par pays** : valeur la plus récente de chaque indicateur, rang mondial et régional, tendance sur 1, 5 et 10 ans, comparaison avec les voisins et les pays semblables.
+- **Des classements** par indicateur, avec le sens favorable pris en compte (moins de mortalité infantile est une bonne nouvelle).
+- **Des comparaisons** entre pays, des regroupements par région et par thème, et une liste personnelle de pays suivis.
+- **Des actualités des données** chaque semaine, détectées automatiquement en comparant au dernier run publié.
+- **Un quiz** pour tester ses repères.
+- **Une page Méthode** qui explique les sources, les calculs et leurs limites.
+
+Les indicateurs couvrent la population, le revenu, l'emploi, la santé, l'éducation, le numérique, l'énergie, l'environnement et la monnaie. Ils viennent de la Banque mondiale (API Data360), du FMI (World Economic Outlook) et de l'Organisation mondiale de la santé.
+
+## Principes
+
+- **Les mêmes règles pour tous les pays.** Aucun pays n'est codé en dur : rangs, tendances et groupes de comparaison sont calculés partout de la même façon.
+- **Pas d'IA générative pour les textes.** Les actualités sont stockées en valeurs et mises en forme par des modèles ICU traduits, donc vérifiables et retraduisibles.
+- **Mieux vaut ne rien publier qu'une publication fausse.** Le pipeline échoue bruyamment, et chaque run est relu par le mainteneur avant publication.
+- **Un site rapide et statique.** Le site ne lit jamais la base de données en production : il lit un instantané JSON versionné.
+
+## Comment ça marche
+
+Chaque lundi, le pipeline collecte les données, les nettoie, calcule les rangs et les tendances, détecte les actualités et exporte un instantané JSON. Une pull request relue par le mainteneur publie le run, puis le site est redéployé.
+
+```text
+Data360, FMI, OMS  →  Postgres  →  calculs et actualités  →  instantané JSON  →  site Next.js
+```
+
+Stack : TypeScript, Next.js, PostgreSQL, Drizzle, pnpm et Turborepo, en Clean Architecture.
 
 ## Prérequis
 
@@ -93,4 +123,4 @@ Les dépendances pointent vers l'intérieur : `apps` vers `infrastructure` vers 
 
 ## Licence
 
-MIT.
+[MIT](LICENSE).
