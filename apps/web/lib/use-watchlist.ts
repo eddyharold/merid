@@ -51,6 +51,9 @@ export function useWatchlist() {
   return {
     codes,
     has: (code: string) => codes.includes(code),
+    add: (...added: ReadonlyArray<string>) =>
+      writeList([...codes, ...added.filter((code) => !codes.includes(code))]),
+    clear: () => writeList(EMPTY),
     toggle: (code: string) =>
       writeList(codes.includes(code) ? codes.filter((item) => item !== code) : [...codes, code]),
   };

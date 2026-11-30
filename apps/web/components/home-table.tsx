@@ -35,7 +35,7 @@ type Props = {
   trendLabels: TrendLabels;
 };
 
-const HEAD = "text-sm font-semibold text-foreground-3";
+const HEAD = "text-xs font-semibold text-foreground-3";
 const END = { headerClassName: `${HEAD} justify-end text-end`, cellClassName: "text-end" };
 
 export function HomeTable({
@@ -61,7 +61,9 @@ export function HomeTable({
   const tableColumns: ColumnDef<DataGridFeatures, TableRowView>[] = [
     {
       id: "rank",
-      size: 50,
+      size: 32,
+      header: columns.rank,
+      meta: { headerClassName: HEAD },
       cell: ({ row }) => <Rank value={row.original.rank} className="text-foreground-3" />,
     },
     {
@@ -79,6 +81,7 @@ export function HomeTable({
     },
     {
       id: "value",
+      size: 140,
       header: columns.value,
       meta: END,
       cell: ({ row }) => (
@@ -94,31 +97,32 @@ export function HomeTable({
     },
     {
       id: "oneYear",
-      size: 100,
+      size: 104,
       header: columns.oneYear,
       meta: END,
       cell: ({ row }) => trend(row.original.change1y),
     },
     {
       id: "fiveYears",
-      size: 100,
+      size: 104,
       header: columns.fiveYears,
       meta: END,
       cell: ({ row }) => trend(row.original.change5y),
     },
     {
       id: "tenYears",
-      size: 100,
+      size: 104,
       header: columns.tenYears,
       meta: END,
       cell: ({ row }) => trend(row.original.change10y),
     },
     {
       id: "region",
+      size: 204,
       header: columns.region,
       meta: {
-        headerClassName: END.headerClassName,
-        cellClassName: "whitespace-nowrap text-end text-foreground-3",
+        headerClassName: HEAD,
+        cellClassName: "truncate text-caption text-foreground-3",
       },
       cell: ({ row }) => row.original.region,
     },
@@ -151,9 +155,13 @@ export function HomeTable({
         <h2 className="text-xl font-semibold leading-7 tracking-tight">{titles[view]}</h2>
 
         <Tabs value={view} onValueChange={(value) => setView(value as TableView)}>
-          <TabsList aria-label={viewLabel}>
+          <TabsList aria-label={viewLabel} className="h-auto gap-0.5 bg-transparent p-0">
             {TABLE_VIEWS.map((candidate) => (
-              <TabsTrigger key={candidate} value={candidate}>
+              <TabsTrigger
+                key={candidate}
+                value={candidate}
+                className="h-7 flex-none rounded-md px-2.5 text-xs font-semibold data-[state=active]:bg-muted data-[state=active]:shadow-none"
+              >
                 {viewNames[candidate]}
               </TabsTrigger>
             ))}
@@ -166,7 +174,7 @@ export function HomeTable({
         recordCount={rows.length}
         emptyMessage={emptyLabel}
         tableLayout={{ headerBackground: true }}
-        tableClassNames={{ headerRow: "bg-subtle" }}
+        tableClassNames={{ headerRow: "h-10 bg-subtle", bodyRow: "h-13 hover:bg-subtle" }}
       >
         <DataGridContainer className="rounded-lg border border-border bg-surface">
           <DataGridTable />

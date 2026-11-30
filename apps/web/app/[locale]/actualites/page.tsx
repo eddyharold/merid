@@ -2,17 +2,16 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import { NEWS_TYPES } from "@merid/domain";
+import { NEWS_TYPES, THEME_IDS } from "@merid/domain";
 
 import { wrapClass } from "@/components/button-classes";
 import { NewsList } from "@/components/news-list";
 import { PageShell } from "@/components/page-shell";
 import { routing } from "@/i18n/routing";
 import { loadNewsFeed } from "@/lib/container";
-import { buildCountryNamer, buildUnitLabels } from "@/lib/labels";
-import { describeNews } from "@/lib/news-view";
+import { buildNewsCards } from "@/lib/news-cards";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 12;
 
 export default async function NewsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -29,41 +28,59 @@ export default async function NewsPage({ params }: { params: Promise<{ locale: s
     );
   }
 
-  const unitLabels = buildUnitLabels(t);
-  const countryName = buildCountryNamer(locale);
-  const dateFormat = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" });
-  const rows = feed.items.map((entry) => ({
-    id: entry.item.id,
-    type: entry.item.type,
-    ...describeNews(t, locale, unitLabels, entry),
-    date: dateFormat.format(new Date(entry.item.createdAt)),
-    iso2: entry.country?.iso2,
-    countryCode: entry.country?.code,
-    countryName: entry.country && countryName(entry.country.iso2, entry.country.name),
+  const cards = await buildNewsCards(t, locale, feed);
+  const types = NEWS_TYPES.filter((type) => cards.some((card) => card.type === type));
+  const themes = THEME_IDS.filter((id) => cards.some((card) => card.themeId === id)).map((id) => ({
+    id,
+    name: t(`themes.${id}`),
   }));
-  const types = NEWS_TYPES.filter((type) => rows.some((row) => row.type === type));
+  const latest = feed.items.reduce(
+    (max, entry) => (entry.item.createdAt > max ? entry.item.createdAt : max),
+    "",
+  );
+  const published = latest
+    ? new Intl.DateTimeFormat(locale, {
+        weekday: "long",
+        day: "numeric",
+        month: "short",
+      }).format(new Date(latest))
+    : "";
 
   return (
     <PageShell locale={locale}>
       <section className="pt-8">
         <div className={wrapClass}>
-          <h1 className="text-display font-bold leading-10 tracking-tight">
-            {t("newsPage.title")}
-          </h1>
-          <p className="mt-1 mb-6 text-caption text-foreground-3">{t("newsPage.subtitle")}</p>
-
           <NewsList
-            rows={rows}
+            cards={cards}
             types={types}
             typeNames={Object.fromEntries(
-              NEWS_TYPES.map((type) => [type, t(`news.types.${type}`)]),
+              NEWS_TYPES.map((type) => [type, t(`news.sideTypes.${type}`)]),
             )}
+            themes={themes}
             pageSize={PAGE_SIZE}
+            heading={t("newsPage.title")}
+            summary={t("newsPage.summary", { count: cards.length, date: published })}
             labels={{
-              filterLabel: t("newsPage.filterLabel"),
+              sideLabel: t("newsPage.filterLabel"),
               all: t("newsPage.all"),
+              rss: t("newsPage.rss"),
+              allThemes: t("newsPage.allThemes"),
               empty: t("newsPage.empty"),
+              emptyHint: t("newsPage.emptyHint"),
+              reset: t("newsPage.reset"),
               showMore: t("newsPage.showMore"),
+              allShown: t("newsPage.allShown", { count: cards.length }),
+              isNew: t("newsCard.new"),
+              share: t("newsCard.share"),
+              follow: t("countries.watchAdd"),
+              unfollow: t("countries.watchRemove"),
+              removeFilter: t("newsPage.removeFilter"),
+              rowTrend: {
+                fav: t("trend.favorable"),
+                unfav: t("trend.unfavorable"),
+                flat: t("trend.neutral"),
+                none: "",
+              },
             }}
           />
         </div>

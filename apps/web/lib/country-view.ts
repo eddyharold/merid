@@ -3,8 +3,8 @@ import type { ThemeId, Unit } from "@merid/domain";
 
 import { formatChange, formatValue, joinValue, toMessageKey } from "@/lib/format";
 import type { FormattedChange, FormattedValue } from "@/lib/format";
-import { buildChartViews } from "@/lib/home-view";
-import type { ChartView } from "@/lib/home-view";
+import { buildCountryCharts } from "@/lib/country-chart";
+import type { CountryChartView } from "@/lib/country-chart";
 
 export const KEY_INDICATOR_IDS = [
   "NY.GDP.PCAP.PP.CD",
@@ -13,6 +13,7 @@ export const KEY_INDICATOR_IDS = [
   "SL.UEM.TOTL.ZS",
 ] as const;
 const KEY_COUNT = 4;
+const PERCENT = 100;
 
 export type CountryViewLabels = {
   unitLabels: Record<Unit, string>;
@@ -24,6 +25,8 @@ export type CountryViewLabels = {
     to: number;
     start: string;
     end: string;
+    futureFrom: number;
+    futureTo: number;
   }) => string;
   ofTotal: (values: { total: number }) => string;
   dataYear: (year: number) => string;
@@ -39,9 +42,11 @@ export type KeyView = {
   value: FormattedValue;
   change: FormattedChange | undefined;
   rank: number | undefined;
+  total: number | undefined;
   totalText: string;
   yearText: string;
-  charts: ChartView[];
+  inStrip: boolean;
+  charts: CountryChartView[];
   comparison: ReadonlyArray<{ label: string; value: string; percent: number; isCountry: boolean }>;
 };
 
@@ -58,6 +63,7 @@ export type IndicatorRowView = {
   change10y: FormattedChange | undefined;
   isStale: boolean;
   isBetter: boolean | undefined;
+  ahead: number | undefined;
   href: string;
 };
 
@@ -70,6 +76,13 @@ function beatsWorld(indicator: ProfileIndicator): boolean | undefined {
   return indicator.direction === "higher_better"
     ? indicator.value > world
     : indicator.value < world;
+}
+
+function aheadOf(indicator: ProfileIndicator): number | undefined {
+  if (indicator.direction === "neutral" || indicator.isStale) return undefined;
+  if (indicator.rank === undefined || !indicator.rankTotal) return undefined;
+
+  return ((indicator.rankTotal - indicator.rank) / indicator.rankTotal) * PERCENT;
 }
 
 function changeOf(
@@ -94,9 +107,9 @@ export function buildKeyViews(
   const chosen = [
     ...preferred,
     ...profile.indicators.filter((indicator) => !preferred.includes(indicator)),
-  ].slice(0, KEY_COUNT);
+  ];
 
-  return chosen.map((indicator) => {
+  return chosen.map((indicator, position) => {
     const name = labels.indicatorName(toMessageKey(indicator.indicatorId));
     const format = (value: number) =>
       joinValue(formatValue(value, indicator.unit, indicator.decimals, locale, labels.unitLabels));
@@ -120,11 +133,20 @@ export function buildKeyViews(
       ),
       change: changeOf(indicator, indicator.change10y, locale, labels.pointsLabel),
       rank: indicator.rank,
+      total: indicator.rankTotal,
       totalText: indicator.rankTotal ? labels.ofTotal({ total: indicator.rankTotal }) : "",
       yearText: labels.dataYear(indicator.year),
-      charts: buildChartViews(indicator.series, locale, ({ from, to, start, end }) =>
-        labels.describeChart({ indicator: name, from, to, start, end }),
-      ),
+      inStrip: position < KEY_COUNT,
+      charts: buildCountryCharts({
+        series: indicator.series,
+        unit: indicator.unit,
+        direction: indicator.direction,
+        decimals: indicator.decimals,
+        locale,
+        unitLabels: labels.unitLabels,
+        pointsLabel: labels.pointsLabel,
+        describe: (values) => labels.describeChart({ indicator: name, ...values }),
+      }),
       comparison: candidates.map((row) => ({
         label: row.label,
         value: format(row.value),
@@ -162,6 +184,7 @@ export function buildIndicatorRows(
     change10y: changeOf(indicator, indicator.change10y, locale, labels.pointsLabel),
     isStale: indicator.isStale,
     isBetter: beatsWorld(indicator),
+    ahead: aheadOf(indicator),
     href: `/classements/${indicator.indicatorId}`,
   }));
 }

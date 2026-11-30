@@ -57,7 +57,13 @@
     "EN_GHG_CO2_PC_CE_AR5": "CO₂ per capita",
     "EN_ATM_PM25_MC_M3": "Fine particles PM2.5",
     "FX_OWN_TOTL_ZS": "Adults with an account",
-    "FX_OWN_TOTL_FE_ZS": "Women with an account"
+    "FX_OWN_TOTL_FE_ZS": "Women with an account",
+    "GGXWDG_NGDP": "Gross public debt",
+    "GGXCNL_NGDP": "Government net lending or borrowing",
+    "BCA_NGDPD": "Current account balance",
+    "UHC_INDEX_REPORTED": "Universal health coverage",
+    "WHS4_100": "Measles vaccination",
+    "NCD_BMI_30A": "Adult obesity"
   },
   "units": {
     "years": "years",
@@ -81,7 +87,8 @@
     "empty": "The data is not published yet. Come back after the next weekly run.",
     "world": "Median of countries",
     "countriesRanked": "{count, plural, one {# country ranked} other {# countries ranked}}",
-    "source": "Source: World Bank, CC BY 4.0 license.",
+    "source": "Source: World Bank (WDI), CC BY 4.0 licence.",
+    "provider": "World Bank",
     "dataYear": "{year} data",
     "overOneYear": "over 1 year",
     "overFiveYears": "over 5 years",
@@ -115,14 +122,14 @@
     },
     "tableEmpty": "No rows for this view.",
     "columns": {
-      "rank": "Rank",
+      "rank": "#",
       "country": "Country",
       "value": "Value",
       "oneYear": "1 year",
       "fiveYears": "5 years",
       "tenYears": "10 years",
       "region": "Region",
-      "curve": "10-year curve"
+      "curve": "10 yr"
     }
   },
   "footer": {
@@ -190,11 +197,19 @@
       "name": "Name",
       "coverage": "Coverage",
       "year": "Most recent year"
-    }
+    },
+    "sortNote": "sorted by theme, then in site order",
+    "viewTheme": "View the theme"
   },
   "ranking": {
     "breadcrumb": "Indicators",
     "dataYear": "data {year}",
+    "countriesRanked": "{count, plural, one {# country ranked} other {# countries ranked}}",
+    "direction": {
+      "higher_better": "Higher = better",
+      "lower_better": "Lower = better",
+      "neutral": "Ranked from highest to lowest"
+    },
     "compare": "Compare countries",
     "addToList": "Add to My list",
     "share": "Share",
@@ -292,7 +307,7 @@
     },
     "ofTotal": "of {total}",
     "dataYear": "data {year}",
-    "chartAlt": "{indicator} from {from} to {to}: from {start} to {end}.",
+    "chartAlt": "{indicator} from {from} to {to}: from {start} to {end}. No data yet for {futureFrom} and {futureTo}.",
     "list": {
       "title": "All indicators",
       "sortLabel": "Sort",
@@ -302,7 +317,7 @@
       },
       "empty": "No data for this country.",
       "stale": "old data",
-      "score": "{better} of {scored} better than the world",
+      "score": "Better than the world on <n>{better}</n> of <n>{scored}</n> {scored, plural, one {indicator} other {indicators}}",
       "columns": {
         "indicator": "Indicator",
         "value": "Value",
@@ -310,6 +325,14 @@
         "oneYear": "1 year",
         "fiveYears": "5 years",
         "tenYears": "10 years"
+      },
+      "ahead": "Ahead of <n>{percent}%</n> of countries on average",
+      "scoreNote": "Each theme score counts the oriented indicators and ignores the neutral ones, such as health spending.",
+      "thirds": {
+        "first": "Top third of countries",
+        "second": "Middle third",
+        "last": "Bottom third",
+        "unranked": "Unranked"
       }
     },
     "news": {
@@ -324,7 +347,31 @@
     "neighbors": {
       "title": "Neighbors"
     },
-    "removeFromList": "Remove from My list"
+    "removeFromList": "Remove from My list",
+    "position": {
+      "title": "Position, {country}",
+      "ahead": "Ahead of {percent}% of countries"
+    },
+    "chart": {
+      "another": "Another indicator",
+      "span": "over {years, plural, one {# year} other {# years}}",
+      "versus": "against <value>{change}</value> in {previous}",
+      "previous5": "the previous 5 years",
+      "previous10": "the previous decade",
+      "countryRange": "{country}, {range}",
+      "ghostRange": "{previous}, {range}",
+      "noData": "No data yet",
+      "high": "Highest",
+      "low": "Lowest",
+      "source": "Source: World Bank (WDI), CC BY 4.0 license. Latest published year: {year}.",
+      "periodLabel": "Period",
+      "periods": {
+        "5": "5Y",
+        "10": "10Y",
+        "20": "20Y",
+        "all": "All"
+      }
+    }
   },
   "news": {
     "types": {
@@ -344,6 +391,24 @@
       "neighbor_overtake": "Overtakes {neighbor} for {indicator}.",
       "regional_lead": "Leads {region} for {indicator}.",
       "revision": "Revised value for {indicator}: from {oldValue} to {newValue}."
+    },
+    "title": {
+      "new_data": "{countries, plural, one {# country publishes} other {# countries publish}} a new year for {indicator}",
+      "rank_change": "{country}: {direction, select, up {up} other {down}} {places, plural, one {# place} other {# places}} for {indicator}",
+      "milestone": "{country}: {kind, select, top {enters the top {top} for {indicator}} other {{indicator} passes {threshold}}}",
+      "record": "{country}: series record for {indicator}",
+      "neighbor_overtake": "{country} overtakes {neighbor} for {indicator}",
+      "regional_lead": "{country} leads {region} for {indicator}",
+      "revision": "{country}: {year} value revised for {indicator}"
+    },
+    "sideTypes": {
+      "record": "Records",
+      "rank_change": "Rank changes",
+      "neighbor_overtake": "Overtakes",
+      "regional_lead": "First places",
+      "milestone": "Thresholds crossed",
+      "new_data": "New data",
+      "revision": "Revisions"
     }
   },
   "countries": {
@@ -365,7 +430,24 @@
     "countryCount": "{count, plural, one {# country} other {# countries}}",
     "viewAll": "See all {count} countries",
     "rankNote": "The global rank averages the country’s position across the oriented indicators. How it is computed",
-    "breadcrumb": "Countries"
+    "breadcrumb": "Countries",
+    "lede": "{count} countries and economies tracked by the World Bank. Each tile shows the country’s overall rank in its region: the average of its positions on the directional indicators.",
+    "rankHow": "How the overall rank is calculated",
+    "incomeLabel": "Income",
+    "incomeAll": "all groups",
+    "incomeFilter": "Income: {income}",
+    "watchFilter": "My list",
+    "sortByName": "Sort by name",
+    "sortByRank": "Sort by rank",
+    "ordinal": "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+    "inGroup": "in the group",
+    "inList": "In your list",
+    "regionPage": "Region page",
+    "others": "{count, plural, one {# other country} other {# other countries}}",
+    "showAll": "Show all",
+    "stripLabel": "Regions",
+    "stripNext": "See the next regions",
+    "sortLabel": "Sort by"
   },
   "region": {
     "breadcrumb": "Regions",
@@ -386,149 +468,697 @@
       "countries": "Countries",
       "indicators": "Indicators",
       "better": "Better than world"
-    }
+    },
+    "crumbAll": "All countries",
+    "groupTitle": "{region}: all {count} countries",
+    "groupLede": "World Bank region. Overall rank: the average of each country’s positions on the directional indicators.",
+    "searchIn": "Search among the {count} countries",
+    "regionPage": "Region page",
+    "tableLabel": "Countries of the region",
+    "groupColumns": {
+      "country": "Country",
+      "income": "Income group",
+      "regionRank": "Rank in the region",
+      "worldRank": "World rank",
+      "coverage": "Indicators counted",
+      "list": "My list"
+    },
+    "groupNote": "Source: World Bank (WDI), CC BY 4.0 licence. A country only gets an overall rank if it has a current value for at least {min} of the {oriented} directional indicators; {ranked} countries are ranked.",
+    "watchAddNamed": "Add to My list: {name}",
+    "watchRemoveNamed": "Remove from My list: {name}",
+    "kind": "World Bank region",
+    "countryCount": "{count, plural, one {# country} other {# countries}}",
+    "inhabitants": "{population} inhabitants",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "compareHers": "Compare its countries",
+    "indicatorsCount": "{count, plural, one {# indicator} other {# indicators}}, {themes, plural, one {# theme} other {# themes}}",
+    "columns2": {
+      "indicator": "Indicator",
+      "region": "Region",
+      "world": "World",
+      "gap": "Gap",
+      "extremes": "Best and worst"
+    },
+    "best": "Best",
+    "worst": "Worst",
+    "highest": "Highest",
+    "lowest": "Lowest",
+    "gapLine": "World {value}",
+    "betterThanWorld": "Better than the world on {better} of {scored}",
+    "neutralTheme": "{count, plural, one {Neutral indicator} other {Neutral indicators}}, not scored",
+    "scoreNote": "Scores only count directional indicators. Region value: the official World Bank aggregate when there is one, otherwise the median of member countries.",
+    "rankingTitle": "Ranking in the region",
+    "viewAllCountries": "See all {count} countries",
+    "newsTitle": "Region news",
+    "newsAll": "See all",
+    "newsEmpty": "No news for this region.",
+    "compareTitle": "Compare the countries of the region",
+    "compareHint": "The top five of the region’s ranking.",
+    "compareButton": "Compare these {count} countries",
+    "incomeTitle": "Income groups",
+    "incomeAlt": "Income groups of {count} countries: {parts}",
+    "othersTitle": "Other regions",
+    "gapOf": "gap of {value}",
+    "world": "World"
   },
   "themesPage": {
     "title": "Themes",
-    "subtitle": "Indicators are grouped into ten themes. Each theme has its own page.",
+    "subtitle": "The {count} indicators grouped into {themes} themes, each with its own page.",
     "indicatorCount": "{count, plural, one {# indicator} other {# indicators}}",
-    "empty": "No indicator yet."
+    "empty": "No indicator yet.",
+    "stats": {
+      "themes": "Themes",
+      "indicators": "Indicators",
+      "news": "News this week",
+      "lastRun": "Last collection"
+    },
+    "searchLabel": "Search a theme or an indicator",
+    "searchPlaceholder": "Search a theme or an indicator",
+    "withNews": "With news this week",
+    "orderLabel": "Order",
+    "orders": {
+      "site": "Site order",
+      "news": "Most news",
+      "alpha": "A to Z"
+    },
+    "shown": "{count, plural, one {# theme} other {# themes}} shown",
+    "summaryThemes": "{count, plural, one {# theme} other {# themes}}",
+    "summaryNews": "{count, plural, =0 {No news published} one {# news item published on {date}} other {# news items published on {date}}}",
+    "keyFigureNote": "Key figure: world value of the theme’s first indicator, change over 10 years",
+    "news": "{count, plural, =0 {No news this week} one {# news item this week} other {# news items this week}}",
+    "viewTheme": "View the theme",
+    "noResult": "No theme matches these filters.",
+    "sparkAlt": "{label}: change over 10 years {change}",
+    "descriptions": {
+      "population": "Population size, share of people living in cities and share of under-15s.",
+      "income": "Wealth per person, economic growth, extreme poverty and income inequality.",
+      "cost_of_living": "Yearly rise in consumer prices, ranked with no better or worse.",
+      "employment": "Unemployment of all active people and of 15 to 24 year olds.",
+      "health": "Life expectancy, child mortality and health spending per person.",
+      "education": "Primary school completion and adult literacy.",
+      "digital": "Internet use and mobile phone subscriptions.",
+      "energy": "Access to electricity and the renewable share of energy use.",
+      "environment": "CO₂ emissions per person and exposure to fine particles.",
+      "money": "Adults with a bank or mobile money account, and the same share among women."
+    }
   },
   "newsPage": {
-    "title": "News",
+    "title": "This week’s news",
     "subtitle": "The changes spotted in the data after each weekly collection.",
-    "filterLabel": "Filter by type",
+    "filterLabel": "Filter the news",
     "all": "All",
-    "empty": "No news for this filter.",
-    "showMore": "Show more"
+    "empty": "No news for these filters",
+    "showMore": "Show more news",
+    "summary": "{count, plural, one {# story} other {# stories}} · published {date}",
+    "rss": "RSS feed",
+    "allThemes": "All",
+    "emptyHint": "Widen the period or remove a filter to find news again.",
+    "reset": "Reset filters",
+    "allShown": "All {count} stories of the week are shown.",
+    "removeFilter": "Remove filter"
   },
   "comparePage": {
-    "title": "Compare countries",
-    "subtitle": "Pick up to four countries. The best value of each oriented indicator is in green.",
+    "title": "Compare",
+    "subtitle": "Up to {count} countries. The selection is in the page address: copy the link to share it.",
     "add": "Add a country",
     "remove": "Remove",
     "full": "{count} countries at most",
-    "hint": "Add at least two countries to compare them.",
+    "hint": "Add a country to start comparing.",
     "indicator": "Indicator",
-    "na": "n.a."
+    "na": "n.a.",
+    "chartTitle": "{indicator}, progress over {period} years",
+    "band": "Between the regional and world average",
+    "summary": "{country} moved by {gain} over {period} years.",
+    "chartAlt": "Progress of {indicator} by country",
+    "country": "Country",
+    "gain": "Change over {period} years",
+    "worldRank": "worldwide",
+    "benchmarks": "Benchmarks",
+    "world": "World",
+    "soloHint": "Add up to {count} countries to compare their progress.",
+    "source": "Source: World Bank (WDI), CC BY 4.0 licence. Equivalent table below.",
+    "period": "Period",
+    "years": "{count}Y",
+    "tableLabel": "Latest values",
+    "value": "Value",
+    "rank": "Rank",
+    "oneYear": "1 year",
+    "fiveYears": "5 years",
+    "tenYears": "10 years",
+    "gap": "Gap with {code}"
   },
   "quizPage": {
-    "title": "Quiz",
-    "subtitle": "Ten questions drawn from the latest collection. The same for everyone until the next one.",
-    "progress": "Question {position} of {total}",
+    "title": "Data quiz",
+    "subtitle": "{count} questions drawn from the indicators. Every answer comes with its figure and its source.",
+    "newQuiz": "New quiz",
+    "progressLabel": "Quiz progress",
+    "questionOf": "Question {position} of {total}",
+    "finished": "Quiz finished",
+    "good": "correct",
+    "streak": "Streak",
     "prompt": "Which country has the higher value?",
-    "correct": "Correct.",
-    "wrong": "Missed, it was the other country.",
+    "pickHint": "Pick one of the two countries. The answer shows each country’s figure.",
+    "correct": "Correct. {country} comes first with {value}.",
+    "wrong": "Wrong answer. {country} comes first with {value}.",
+    "keysHint": "Press A or B to answer",
+    "skip": "Skip",
+    "validate": "Confirm my answer",
+    "source": "Source: World Bank, {year} data",
+    "viewRanking": "View the ranking",
     "next": "Next question",
     "finish": "See the score",
+    "choicesLabel": "Answer choices",
+    "info": "Answers come from World Bank data, the latest year published for each country.",
+    "method": "Methodology",
     "scoreTitle": "Your score",
-    "score": "{score} of {total}",
-    "restart": "Start over",
+    "scoreUnit": "correct answers",
+    "accuracy": "Accuracy",
+    "bestStreak": "Best streak",
+    "finalStreak": "Final streak",
+    "themesTitle": "Quiz themes",
+    "themeResultsTitle": "Results by theme",
+    "previousTitle": "Previous answers",
+    "previousEmpty": "Your answers will appear here.",
+    "answerRight": "Correct answer",
+    "answerWrong": "Wrong answer",
+    "shareTitle": "Share my score",
+    "shareHint": "No account needed",
+    "copyText": "Copy the text",
+    "copied": "Text copied",
+    "shareScore": "Share my score",
+    "replay": "Play again",
+    "replayHint": "A new quiz draws different questions after each collection.",
+    "recapTitle": "Your {total} answers",
+    "recapGood": "correct",
+    "recapReview": "to review",
+    "summary": "Quiz summary",
+    "shareLine": "{good} correct answers out of {total}",
     "empty": "Not enough data to ask questions."
   },
   "watchlistPage": {
     "title": "My list",
-    "subtitle": "The countries you follow. The list stays in your browser and is sent nowhere.",
-    "empty": "You follow no country yet. Add some with the star, on a country page or in a list.",
-    "browse": "Browse countries",
-    "compare": "Compare these countries"
+    "saved": "Saved in this browser",
+    "none": "No countries followed",
+    "countryCount": "{count, plural, one {# country} other {# countries}}",
+    "indicatorCount": "{count} indicators tracked",
+    "add": "Add a country",
+    "resultsLabel": "Countries found",
+    "resultsCount": "{count, plural, one {# country} other {# countries}}",
+    "enterToAdd": "Enter to add",
+    "escape": "Esc",
+    "alreadyFollowed": "Already followed",
+    "compare": "Compare these {count} countries",
+    "emptyTitle": "Your list is empty",
+    "emptyText": "Follow countries to see their key figures here and what changes each week. Everything stays in this browser.",
+    "findCountry": "Search for a country",
+    "startWith": "To get started",
+    "curveTitle": "{indicator}, {start} to {end}",
+    "range": "{from} to {to}",
+    "rank": "{rank} of {total}, {indicator}",
+    "ordinal": "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+    "viewProfile": "View profile",
+    "remove": "Remove {name} from My list",
+    "addMoreTitle": "Add up to {max} countries",
+    "suggestions": "Suggestions based on {country}",
+    "tableTitle": "Tracked indicators",
+    "tableFirstColumn": "Indicator (1-year change)",
+    "tableLabel": "Tracked indicators for the countries in My list",
+    "feedTitle": "Changes since your last visit",
+    "feedSince": "Last visit {when}",
+    "feedFirst": "First visit on this device",
+    "feedCountOne": "{count} change",
+    "feedCountOther": "{count} changes",
+    "feedAll": "All news for my list",
+    "feedCalmTitle": "Nothing new since your last visit",
+    "feedCalmText": "The data for your countries has not changed since your last visit. The next collection runs on Monday.",
+    "feedCalmMeta": "no change",
+    "feedNoneTitle": "No countries followed yet",
+    "feedNoneText": "Follow a country to see its new data, ranks, records and revisions here.",
+    "nextTitle": "Next update",
+    "nextText": "Next Monday, with World Bank data",
+    "days": "Days",
+    "hours": "Hours",
+    "minutes": "Min",
+    "nextAria": "Next update in {days} days, {hours} hours and {minutes} minutes",
+    "localTitle": "Your list stays on this device",
+    "localText": "No account needed: share it as a link to open it on another device.",
+    "copyLink": "Copy my list link",
+    "copied": "Link copied"
   },
   "settingsPage": {
     "title": "Settings",
-    "subtitle": "These choices are kept in your browser. No account is needed.",
-    "language": "Language",
-    "languageHint": "The language of the interface and of the generated texts.",
-    "theme": "Theme",
-    "themeHint": "Follow the system, or force light or dark mode.",
-    "themes": {
-      "system": "System",
-      "light": "Light",
-      "dark": "Dark"
+    "subtitle": "Language, theme, emojis and default country. Everything stays on this device, no account needed.",
+    "saved": "Saved automatically",
+    "sections": ["Language", "Theme", "Emojis", "Default country", "Device data"],
+    "sectionsLabel": "Settings sections",
+    "method": "Methodology and sources",
+    "noteTitle": "No account, no tracking",
+    "noteText": "Settings are saved in this browser. Clearing the site’s data resets everything.",
+    "language": {
+      "title": "Language",
+      "hint": "Text, country names and number formats. The address changes too: /fr or /en.",
+      "frHint": "Nombres au format 1 234,5",
+      "enHint": "Numbers as 1,234.5",
+      "preview": "Format preview",
+      "sampleRank": "{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {total}"
     },
-    "emojis": "Emojis in shares",
-    "emojisHint": "Adds emojis to the share images. The RSS feed and the official accounts never have any.",
-    "country": "Default country",
-    "countryHint": "The country put forward when you come back to the site.",
-    "countryNone": "None"
+    "theme": {
+      "title": "Theme",
+      "hint": "“System” follows your device’s light or dark setting.",
+      "light": "Light",
+      "lightHint": "White background",
+      "dark": "Dark",
+      "darkHint": "Graphite",
+      "system": "System",
+      "systemHint": "Follows the device"
+    },
+    "emojis": {
+      "title": "Emojis",
+      "hint": "Emojis are never part of the data: they are added to the display, if you choose so.",
+      "toggle": "Show emojis",
+      "toggleHint": "News feed, country pages and the text prefilled when sharing.",
+      "on": "On",
+      "off": "Off",
+      "previewTitle": "Share text preview",
+      "sober": "Plain",
+      "withEmojis": "With emojis",
+      "noteOn": "Never in the RSS feed or Merid accounts.",
+      "noteOff": "Screen readers read out every emoji.",
+      "shareText": "{country}: 8 places gained for access to electricity (2023).",
+      "source": "Source: World Bank.",
+      "tableTitle": "What the setting changes",
+      "columns": {
+        "content": "Content",
+        "byDefault": "By default",
+        "withOption": "With the option"
+      },
+      "without": "No emojis",
+      "rows": [
+        {
+          "what": "Feed and country pages",
+          "on": "With emojis",
+          "always": false
+        },
+        {
+          "what": "Prefilled text",
+          "on": "With emojis",
+          "always": false
+        },
+        {
+          "what": "Share images",
+          "on": "Version with",
+          "always": false
+        },
+        {
+          "what": "RSS feed",
+          "on": "Always without",
+          "always": true
+        },
+        {
+          "what": "Merid accounts",
+          "on": "Always without",
+          "always": true
+        }
+      ]
+    },
+    "country": {
+      "title": "Default country",
+      "hint": "Highlighted on the home page, in rankings and first in the comparison tool.",
+      "current": "Current country",
+      "none": "No default country",
+      "noneHint": "Pick a country below to find it first.",
+      "badge": "Default",
+      "search": "Search among {count} countries and territories",
+      "frequent": "Frequent countries",
+      "empty": "No country matches this search.",
+      "clear": "Remove"
+    },
+    "device": {
+      "title": "Data on this device",
+      "hint": "What Merid keeps in this browser. None of it leaves the device.",
+      "list": "My list",
+      "emojisOn": "On",
+      "emojisOff": "Off",
+      "listOne": "{count} country followed: {names}",
+      "listOther": "{count} countries followed: {names}",
+      "listEmpty": "No countries followed",
+      "reset": "Reset settings",
+      "clearList": "Clear My list",
+      "confirmNote": "You are asked to confirm before anything is erased.",
+      "confirmTitle": "Erase everything on this device?",
+      "confirmText": "Language, theme, emojis, default country and My list go back to zero. Nothing is kept elsewhere, so nothing can be recovered.",
+      "cancel": "Cancel",
+      "eraseAll": "Erase everything"
+    }
   },
   "methodPage": {
-    "title": "Method and sources",
-    "subtitle": "Where the figures come from, how they are computed, and what they do not say.",
-    "tocLabel": "On this page",
-    "indicatorsTitle": "The indicators",
-    "indicatorsNote": "The code is the series code in the World Bank World Development Indicators (WDI).",
-    "columns": {
-      "code": "Code",
-      "indicator": "Indicator",
-      "theme": "Theme",
-      "direction": "Favorable direction"
+    "title": "How it works",
+    "subtitle": "Where the figures come from, how Merid calculates them and how the news is made. The code behind every calculation is public.",
+    "sourceCode": "View the source code",
+    "tocLabel": "Contents",
+    "kpis": {
+      "indicators": "Indicators",
+      "countries": "Countries and territories",
+      "update": "Updates",
+      "updateValue": "Every Monday",
+      "published": "Last publication"
     },
-    "sections": [
-      {
-        "id": "sources",
-        "title": "Sources and licenses",
-        "body": [
-          "The data comes from the World Bank open Data360 API, under the CC BY 4.0 license. The source appears on every page, every news item and every shared image.",
-          "The site code is published under the MIT license. An automatic collection runs every Monday; a maintainer reviews the result before it is published."
-        ]
+    "toc": [
+      "The weekly cycle",
+      "Calculation rules",
+      "News",
+      "The {count} indicators",
+      "Sources and licences"
+    ],
+    "ask": {
+      "title": "Does a figure look wrong?",
+      "text": "Report it with the country, the indicator and the year. A maintainer checks every report.",
+      "cta": "Report an error"
+    },
+    "cycle": {
+      "title": "The weekly cycle",
+      "subtitle": "Every Monday the pipeline runs again. Nothing is published without a review.",
+      "steps": [
+        {
+          "name": "Collection",
+          "when": "Monday",
+          "text": "The {count} indicators from the Data360 API, page by page."
+        },
+        {
+          "name": "Checks and calculations",
+          "when": "Monday",
+          "text": "At least 100 countries covered, then ranks, trends and groups."
+        },
+        {
+          "name": "News",
+          "when": "Monday",
+          "text": "What changed since the last published collection."
+        },
+        {
+          "name": "Review",
+          "when": "Monday or Tuesday",
+          "text": "A maintainer reviews the data and the news."
+        },
+        {
+          "name": "Publication",
+          "when": "After approval",
+          "text": "Vercel rebuilds the site and puts it online."
+        }
+      ],
+      "footLabel": "Life of a collection",
+      "running": "running",
+      "review": "to review",
+      "published": "published",
+      "or": "or",
+      "rejected": "rejected",
+      "note": "The site serves files that are already computed and never reads the API."
+    },
+    "rules": {
+      "title": "Calculation rules",
+      "subtitle": "The same rules apply to every country, without exception.",
+      "items": [
+        {
+          "title": "Latest value",
+          "text": "The latest year published within the last 10. Beyond that, the country has “no data” for the indicator.",
+          "tags": ["2014", "2015 to 2022", "2023"],
+          "note": "year used"
+        },
+        {
+          "title": "Old data",
+          "text": "A value more than 5 years old stays visible with a label, but counts neither in ranks nor in group medians.",
+          "tags": ["Old data (2017)"],
+          "note": ""
+        },
+        {
+          "title": "World rank",
+          "text": "Among countries with current data, in the direction of the indicator. Ties share the same rank, always shown with the total.",
+          "tags": ["1", "1", "3", "112th of 189"],
+          "note": ""
+        },
+        {
+          "title": "Trends",
+          "text": "In points for a percentage, in % for the rest. The reference year may slip by one year over 5 years and two years over 10 years.",
+          "tags": ["+12 pt since 2014", "+35% since 2014"],
+          "note": ""
+        },
+        {
+          "title": "Comparison groups",
+          "text": "World, region and income group: the official World Bank aggregate when there is one, otherwise the median of the group’s countries.",
+          "tags": ["World", "Region", "Income"],
+          "note": ""
+        },
+        {
+          "title": "Neighbours",
+          "text": "Countries that share a land border and have a current value. For an island: the 5 nearest capitals.",
+          "tags": [],
+          "note": "neighbours of Senegal"
+        },
+        {
+          "title": "Similar countries",
+          "text": "The 5 closest by income per person and population, on a log scale, equally weighted. Direct neighbours are excluded.",
+          "tags": [],
+          "note": "similar to Senegal"
+        },
+        {
+          "title": "Generated sentences",
+          "text": "Sentences come from translated templates filled with the figures, never from generative AI.",
+          "tags": ["{country} ranks {rank} of {total}"],
+          "note": ""
+        }
+      ]
+    },
+    "news": {
+      "title": "Data news",
+      "subtitle": "The pipeline compares the new collection with the last published one. Sentences come from translated templates, never from generative AI.",
+      "tableLabel": "News types",
+      "columns": {
+        "type": "Type",
+        "trigger": "Trigger",
+        "example": "Example"
       },
-      {
-        "id": "latest",
-        "title": "Latest value",
-        "body": [
-          "For each country and indicator, the latest available year among the last ten is used. Beyond that, the country counts as having no data.",
-          "A value older than five years is still shown, but it leaves the rankings and the group medians."
-        ]
-      },
-      {
-        "id": "rank",
-        "title": "Ranks",
-        "body": [
-          "The rank follows the direction of the indicator: higher is better for life expectancy, lower is better for unemployment. For a neutral indicator such as population, the ranking runs from highest to lowest without any value judgment.",
-          "Ties share the same rank (1, 1, 3). The rank is always given with the number of ranked countries."
-        ]
-      },
-      {
-        "id": "trends",
-        "title": "Trends",
-        "body": [
-          "For a percentage, the change is a gap in percentage points. For other units, it is a relative change in percent.",
-          "The arrow follows the sign of the change. The color follows the favorable direction of the indicator: a drop in unemployment is green, a rise in mortality is red."
-        ]
-      },
-      {
-        "id": "groups",
-        "title": "Comparison groups",
-        "body": [
-          "The world, the region and the income group use the official World Bank aggregate when it exists, and the median of the member countries otherwise.",
-          "Neighbors are the countries that share a land border. For an island, they are the five countries whose capital is closest.",
-          "Similar countries are the five closest on GDP per capita at purchasing power parity and on population, both logged and standardized, with direct neighbors excluded."
-        ]
-      },
-      {
-        "id": "global-rank",
-        "title": "Global rank",
-        "body": [
-          "In the country lists, the global rank sums up where a country stands across all the oriented indicators. For each indicator, the country gets a percentile position among the ranked countries, from 0 for the last to 100 for the first. The global rank sorts countries on the average of these positions.",
-          "Neutral indicators do not enter it. A country only has a global rank if it has an up-to-date value for at least 12 of the 17 oriented indicators.",
-          "This rank weighs every indicator equally and ignores the subjects that have no data. It places a country, it does not tell where life is best."
-        ]
-      },
-      {
-        "id": "news",
-        "title": "Data news",
-        "body": [
-          "Every Monday, the values of the latest published run are compared with the previous one. Notable changes become news: new data, rank change, threshold crossed, record, neighbor overtaken, regional lead, revision.",
-          "The sentences come from translated templates, never from generative AI. A news item describes a change, it does not comment on it."
-        ]
-      },
-      {
-        "id": "privacy",
-        "title": "Privacy",
-        "body": [
-          "No account, no advertising cookie. Your country list and your settings stay in your browser."
-        ]
-      }
-    ]
+      "items": [
+        {
+          "type": "New data",
+          "when": "A new year is published",
+          "example": "“Life expectancy 2025: new data for 42 countries.”"
+        },
+        {
+          "type": "Rank change",
+          "when": "At least 5 places gained or lost, value changed",
+          "example": "“Senegal gains 8 places for access to electricity (2023).”"
+        },
+        {
+          "type": "Revision",
+          "when": "The World Bank corrects a value already published",
+          "example": "“Internet 2022 revised from 58.4% to 56.1% in Senegal.”"
+        },
+        {
+          "type": "Threshold crossed",
+          "when": "50, 75, 90 or 100%, or entering a top 10, 20 or 50",
+          "example": "“More than 50% of Ghanaians use the internet (2025).”"
+        },
+        {
+          "type": "Record",
+          "when": "Best value the country has ever reached",
+          "example": "“Rwanda reaches its record for primary completion (2024).”"
+        },
+        {
+          "type": "Overtaking a neighbour",
+          "when": "The country moves ahead of a bordering country",
+          "example": "“Ghana moves ahead of Côte d’Ivoire for internet (2024).”"
+        },
+        {
+          "type": "First in its region",
+          "when": "The country takes 1st place in its region",
+          "example": "“Kenya becomes 1st in its region for internet (2025).”"
+        }
+      ],
+      "reliability": [
+        {
+          "title": "A place gained requires a changed value",
+          "text": "A country does not move up because others have not published yet."
+        },
+        {
+          "title": "Revisions are labelled as such",
+          "text": "A corrected old value gives “revised data”, never “progress”."
+        },
+        {
+          "title": "Always the total and the year",
+          "text": "“131st of 190 (2023)”, never a bare rank."
+        },
+        {
+          "title": "At most 3 news items per country per week",
+          "text": "The world feed alternates regions. Every item has a unique identifier."
+        }
+      ]
+    },
+    "indicators": {
+      "title": "The {count} indicators",
+      "subtitle": "World Bank codes. The direction says which change is favourable and sets the colour of trends.",
+      "sourceWdi": "World Bank (WDI)",
+      "sourceFindex": "Findex, via WDI",
+      "neutralTitle": "Why “neutral”?",
+      "neutralText": "Inflation that is too low or too high is a problem. These indicators are ranked from highest to lowest, without talking about “better”."
+    },
+    "sources": {
+      "title": "Sources and licences",
+      "subtitle": "Merid is free, ad-free and its code is open.",
+      "items": [
+        {
+          "title": "Data",
+          "text": "World Bank, Data360 API: World Development Indicators and Global Findex.",
+          "license": "CC BY 4.0"
+        },
+        {
+          "title": "Borders and capitals",
+          "text": "Open dataset mledoze/countries, for neighbours and distances.",
+          "license": "ODbL 1.0"
+        },
+        {
+          "title": "Flags",
+          "text": "The flag-icons library, one flag for every country.",
+          "license": "MIT"
+        },
+        {
+          "title": "Merid code",
+          "text": "The pipeline, the calculations and the site are MIT licensed. Contributions are welcome.",
+          "license": "MIT"
+        }
+      ],
+      "citeLabel": "Credit line to reuse",
+      "cite": "Source: World Bank, World Development Indicators (CC BY 4.0), via Merid.",
+      "copy": "Copy",
+      "copied": "Copied"
+    }
+  },
+  "themePage": {
+    "breadcrumb": "Themes",
+    "allThemes": "All themes",
+    "summary": "The theme’s {count, plural, one {# indicator} other {# indicators}}, across {countries} countries.",
+    "countries": "{count} countries",
+    "lastData": "Latest data {year}",
+    "updated": "Updated on {date}",
+    "compare": "Compare countries",
+    "fullRanking": "Full ranking",
+    "overTenYears": "over 10 years",
+    "worldAverage": "world average {year}",
+    "ranked": "{count} countries ranked",
+    "sense": {
+      "higher_better": "higher is better",
+      "lower_better": "lower is better",
+      "neutral": "neutral indicator"
+    },
+    "top": "Leaders",
+    "bottom": "Last",
+    "ranks": "Ranks {from} to {to}",
+    "gains": "Biggest gains over 10 years",
+    "gainsNeutral": "Biggest rises over 10 years",
+    "gainsLower": "Biggest drops over 10 years",
+    "noGains": "Not enough history for this ranking.",
+    "chartAlt": "{name} worldwide from {from} to {to}: from {start} to {end}.",
+    "worldMark": "World {value} in {year}",
+    "newsTitle": "News this week",
+    "newsAll": "See all",
+    "newsEmpty": "No news on this theme this week.",
+    "others": "Other themes",
+    "data": "Theme data",
+    "coverage": "{count} countries of {total}, {year}"
+  },
+  "newsCard": {
+    "ordinal": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+    "value": "{year} value",
+    "rank": "Rank",
+    "newRecord": "New record",
+    "threshold": "Threshold",
+    "top": "Top {top}",
+    "crossed": "crossed",
+    "regionRank": "Regional rank",
+    "before": "Before revision",
+    "after": "After revision",
+    "updated": "Countries updated",
+    "new": "NEW",
+    "share": "Share"
+  },
+  "newsItem": {
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "countryPage": "{country} page",
+    "published": "Published value",
+    "revised": "Revised value",
+    "forYear": "for {year}",
+    "previousRank": "Previous rank",
+    "currentRank": "Current rank",
+    "places": "{count, plural, one {# place} other {# places}}",
+    "outOf": "of {total}",
+    "nextUpdate": "Next update",
+    "days": "DAYS",
+    "hours": "HOURS",
+    "minutes": "MIN",
+    "chartAlt": "{indicator}, from {from} to {to}",
+    "world": "World {value}",
+    "source": "Source: World Bank",
+    "fullRanking": "Full ranking",
+    "rank": "Rank",
+    "country": "Country",
+    "valueYear": "{year} value",
+    "oneYear": "1 year",
+    "showAll": "Show all {count} countries",
+    "rankingNote": "Ranking of each country’s latest value",
+    "method": "Method",
+    "context": "Context",
+    "methodText": {
+      "new_data": "A story is published when new data arrives for an indicator.",
+      "rank_change": "The rank compares each country’s latest value, ordered by the indicator’s favourable direction. A gain is only published if the country’s value changed.",
+      "milestone": "A threshold is crossed when the latest value moves to the other side of a level set for the indicator.",
+      "record": "A record is published when the latest value beats every earlier value in the country’s series.",
+      "neighbor_overtake": "An overtake compares the country with its direct neighbours on the latest up-to-date value.",
+      "regional_lead": "First place is computed among the countries of the World Bank region.",
+      "revision": "A revision is published when the World Bank changes a value already published for the same year."
+    },
+    "contextText": "{indicator}, latest year available: {year}. Values older than 5 years are shown but left out of rankings.",
+    "contextSource": "Source: World Bank, CC BY 4.0 licence. Text written from a translated template, never by an AI.",
+    "relatedAll": "All"
+  },
+  "share": {
+    "header": "Data news of {date}",
+    "source": "Source: World Bank (WDI), CC BY 4.0 licence. {year} data.",
+    "shortSource": "World Bank, {year}",
+    "alt": "Share image: {title}",
+    "preview": "Preview",
+    "format": "Format",
+    "formats": {
+      "landscape": "Landscape",
+      "square": "Square",
+      "story": "Story"
+    },
+    "uses": {
+      "landscape": "Social networks, link",
+      "square": "Feed post",
+      "story": "Story, full screen"
+    },
+    "themeTitle": "Image theme",
+    "light": "Light",
+    "dark": "Dark",
+    "emojis": "Include emojis",
+    "emojisHint": "Off by default, never in the RSS feed",
+    "textTitle": "Text to share",
+    "template": "Written from a translated template, never by an AI.",
+    "download": "Download the image (PNG)",
+    "copyText": "Copy text",
+    "textCopied": "Text copied",
+    "shareOn": "Share on",
+    "shareOnNetwork": "Share on {network}",
+    "networks": {
+      "x": "X",
+      "linkedin": "LinkedIn",
+      "facebook": "Facebook",
+      "whatsapp": "WhatsApp",
+      "bluesky": "Bluesky",
+      "mastodon": "Mastodon"
+    },
+    "readFull": "Read the full story",
+    "rankDetail": "of {total} countries",
+    "valueDetail": "{indicator}, {year}"
   }
 }

@@ -10,6 +10,7 @@ import { Flag } from "@/components/flag";
 import { Separator } from "@/components/separator";
 import { ThemeIcon } from "@/components/theme-icon";
 import { Trend } from "@/components/trend";
+import { Link } from "@/i18n/navigation";
 import { buildChartViews } from "@/lib/home-view";
 import { formatChange, formatValue, joinValue, toMessageKey } from "@/lib/format";
 
@@ -94,6 +95,8 @@ export async function FeaturedCard({
             {t("home.world")}
             <Separator />
             {t("home.countriesRanked", { count: featured.rankedCount })}
+            <Separator />
+            {t("home.provider")}
           </p>
         </div>
 
@@ -127,9 +130,8 @@ export async function FeaturedCard({
         charts={charts}
         periodLabel={t("home.period")}
         periodNames={{ 5: t("home.periods.5"), 10: t("home.periods.10"), 20: t("home.periods.20") }}
+        source={t("home.source")}
       />
-
-      <p className="mt-2 text-xs font-medium text-foreground-3">{t("home.source")}</p>
     </article>
   );
 }
@@ -152,7 +154,7 @@ export async function ProgressCard({
       </div>
 
       <ul className="mt-2 list-none p-0">
-        {progress.map((item) => {
+        {progress.slice(0, 6).map((item) => {
           const change = formatChange(
             item.change,
             item.direction,
@@ -183,6 +185,10 @@ export async function ProgressCard({
           );
         })}
       </ul>
+
+      <Link href="/indicateurs" className="mt-auto text-caption font-semibold text-accent">
+        {t("home.progressAll")}
+      </Link>
     </aside>
   );
 }
@@ -295,7 +301,11 @@ export async function IndicatorCards({
                         {fmt(leader.value)}
                       </span>
 
-                      {change ? <Trend change={change} labels={labels.trendLabels} /> : <span />}
+                      {change ? (
+                        <Trend change={change} labels={labels.trendLabels} iconOnly />
+                      ) : (
+                        <span />
+                      )}
                     </li>
                   );
                 })}
@@ -304,7 +314,9 @@ export async function IndicatorCards({
 
             <div className="mt-auto flex items-center justify-between border-t border-border pt-2.5 text-xs text-foreground-3">
               <span>
-                {t("home.footerTheme", { theme: t(`themes.${card.themeId}`), year: card.year })}
+                {isGauge || card.worldValue === undefined
+                  ? t("home.footerTheme", { theme: t(`themes.${card.themeId}`), year: card.year })
+                  : t("home.worldMedian", { value: fmt(card.worldValue) })}
               </span>
 
               <span className="font-mono">

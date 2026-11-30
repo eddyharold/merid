@@ -1,4 +1,4 @@
-import { ChevronRight, Share, Star } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronRight, Share, Star } from "lucide-react";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -39,6 +39,8 @@ const MONDAY = 1;
 const DAYS_PER_WEEK = 7;
 
 const cardClass = "rounded-lg border border-border bg-surface p-5";
+const kpiClass =
+  "flex flex-col gap-1 border-border px-4 py-3.5 first:ps-0 lg:border-s lg:first:border-s-0";
 
 type Params = { locale: string; indicateur: string };
 
@@ -132,29 +134,46 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
       <section className="pt-8">
         <div className={wrapClass}>
           <nav
-            className="flex items-center gap-1.5 text-caption text-foreground-3"
+            className="flex h-6 items-center gap-1.5 text-caption text-foreground-3"
             aria-label={t("ranking.breadcrumb")}
           >
             <Link href="/indicateurs" className="hover:text-foreground">
               {t("ranking.breadcrumb")}
             </Link>
             <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+
+            <Link href={`/themes/${indicator.themeId}`} className="hover:text-foreground">
+              {t(`themes.${indicator.themeId}`)}
+            </Link>
+
+            <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
             <span className="text-foreground">{name}</span>
           </nav>
 
           <div className="mt-2 flex min-h-16 flex-wrap items-center gap-4">
             <span className="flex size-14 flex-none items-center justify-center rounded-lg border border-border bg-muted text-foreground-2">
-              <ThemeIcon themeId={indicator.themeId} className="size-6" />
+              <ThemeIcon themeId={indicator.themeId} className="size-6.5" />
             </span>
 
             <div className="min-w-0 flex-1">
               <h1 className="text-display font-bold leading-10 tracking-tight">{name}</h1>
-              <p className="mt-1 flex flex-wrap items-center text-caption text-foreground-3">
+              <p className="flex flex-wrap items-center text-caption text-foreground-3">
                 {ranking.source?.name ?? "WDI"}
                 <Separator />
                 {t("ranking.dataYear", { year: ranking.year })}
                 <Separator />
-                {t(`indicatorsPage.directionText.${indicator.direction}`)}
+                {t("ranking.countriesRanked", { count: rows.length })}
+                <Separator />
+
+                <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-foreground-2">
+                  {indicator.direction === "higher_better" && (
+                    <ArrowUp className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+                  )}
+                  {indicator.direction === "lower_better" && (
+                    <ArrowDown className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+                  )}
+                  {t(`ranking.direction.${indicator.direction}`)}
+                </span>
               </p>
             </div>
 
@@ -171,8 +190,8 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
             </Button>
           </div>
 
-          <dl className="mt-5 grid grid-cols-2 rounded-lg border border-border bg-surface lg:grid-cols-4">
-            <div className="flex flex-col gap-1 border-border p-4 lg:border-e">
+          <dl className="mt-5 grid grid-cols-2 border-y border-border lg:grid-cols-4">
+            <div className={kpiClass}>
               <dt className="text-xs font-medium text-foreground-3">{t("ranking.kpis.world")}</dt>
               <dd className="m-0 flex items-baseline gap-2">
                 <span className="font-mono text-xl font-semibold leading-7">
@@ -185,7 +204,7 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
               </dd>
             </div>
 
-            <div className="flex flex-col gap-1 border-border p-4 lg:border-e">
+            <div className={kpiClass}>
               <dt className="text-xs font-medium text-foreground-3">{t("ranking.kpis.median")}</dt>
               <dd className="m-0 flex items-center gap-2">
                 <span className="font-mono text-xl font-semibold leading-7">
@@ -199,7 +218,7 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
               </dd>
             </div>
 
-            <div className="flex flex-col gap-1 border-t border-border p-4 lg:border-e lg:border-t-0">
+            <div className={`${kpiClass} border-t lg:border-t-0`}>
               <dt className="text-xs font-medium text-foreground-3">{t("ranking.kpis.top")}</dt>
               <dd className="m-0 flex items-baseline gap-2">
                 <span className="font-mono text-xl font-semibold leading-7">
@@ -214,7 +233,7 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
               </dd>
             </div>
 
-            <div className="flex flex-col gap-1 border-t border-border p-4 lg:border-t-0">
+            <div className={`${kpiClass} border-t lg:border-t-0`}>
               <dt className="text-xs font-medium text-foreground-3">{t("ranking.kpis.covered")}</dt>
               <dd className="m-0 flex items-baseline gap-2">
                 <span className="font-mono text-xl font-semibold leading-7">
@@ -228,13 +247,20 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
             </div>
           </dl>
 
-          <div className="mt-6 grid items-start gap-8 lg:grid-cols-hero">
+          <div className="mt-6 grid items-start gap-8 lg:grid-cols-rank">
             <div className="min-w-0">
               {distribution && ranking.distribution && (
-                <article className={cardClass}>
-                  <h2 className="text-base font-semibold">
-                    {t("ranking.distribution.title", { count: rows.length })}
-                  </h2>
+                <article className="rounded-lg border border-border bg-surface px-6 py-5">
+                  <div className="flex h-7 items-center justify-between gap-4">
+                    <h2 className="text-base font-semibold">
+                      {t("ranking.distribution.title", { count: rows.length })}
+                    </h2>
+
+                    <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-foreground-2">
+                      <span className="inline-block w-3.5 border-t-2 border-dashed border-foreground-3" />
+                      {t("ranking.distribution.world")}
+                    </span>
+                  </div>
 
                   <DistributionChart
                     distribution={distribution}
@@ -247,7 +273,7 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
                     })}
                   />
 
-                  <p className="mt-2 text-xs text-foreground-3">
+                  <p className="text-xs text-foreground-3">
                     {t("ranking.distribution.note", {
                       min: format(ranking.distribution.min),
                       max: format(ranking.distribution.max),
@@ -318,9 +344,12 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
               <article className={cardClass}>
                 <h2 className="text-base font-semibold">{t("ranking.method.title")}</h2>
 
-                <ul className="mt-3 flex flex-col gap-2 text-caption text-foreground-2">
+                <ul className="mt-2.5 flex flex-col gap-2 text-caption text-foreground-2">
                   {(t.raw("ranking.method.items") as string[]).map((item) => (
-                    <li key={item}>{item}</li>
+                    <li key={item} className="flex items-center gap-2">
+                      <Check className="size-3.5 flex-none text-foreground-3" aria-hidden="true" />
+                      {item}
+                    </li>
                   ))}
                 </ul>
 
@@ -330,6 +359,13 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
                     license: ranking.source?.license ?? "CC BY 4.0",
                   })}
                 </p>
+
+                <Link
+                  href="/methode"
+                  className="mt-1.5 block text-caption font-semibold text-accent"
+                >
+                  {t("ranking.method.read")}
+                </Link>
               </article>
 
               <article className={cardClass}>
@@ -338,7 +374,17 @@ export default async function RankingPage({ params }: { params: Promise<Params> 
                   {t("ranking.next.text", { date: nextRun })}
                 </p>
 
-                <p className="mt-2 text-xs text-foreground-3">
+                <div
+                  className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
+                  aria-hidden="true"
+                >
+                  <div
+                    className="h-full rounded-full bg-accent"
+                    style={{ width: `${(rows.length / Math.max(ranking.countryCount, 1)) * 100}%` }}
+                  />
+                </div>
+
+                <p className="mt-1.5 text-xs text-foreground-3">
                   {t("ranking.next.coverage", {
                     covered: number.format(rows.length),
                     total: number.format(ranking.countryCount),
@@ -378,7 +424,10 @@ async function RecordsCard({
 
       <ul className="mt-2">
         {ranking.records.map((record) => (
-          <li key={record.country.code} className="flex h-12 items-center gap-2.5">
+          <li
+            key={record.country.code}
+            className="flex h-14 items-center gap-2.5 border-t border-border first:border-t-0"
+          >
             <Flag iso2={record.country.iso2} />
 
             <span className="min-w-0 flex-1">

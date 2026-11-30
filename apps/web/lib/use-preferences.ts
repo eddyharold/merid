@@ -52,6 +52,14 @@ export function usePreferences() {
 
   return {
     preferences,
+    reset: () => {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        return;
+      }
+      for (const listener of listeners) listener();
+    },
     update: (patch: Partial<Preferences>) => {
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...preferences, ...patch }));

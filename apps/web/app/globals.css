@@ -4,7 +4,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Graphite tokens (ADR-0011, docs/conception/03-design-system.md §4.1) */
-:root {
+:root,
+.light {
   --background: #ffffff;
   --surface: #ffffff;
   --subtle: #f8fafc;
@@ -23,6 +24,16 @@
   --unfav: #dc2626;
   --flat: #64748b;
   --grid: #e2e8f0;
+  --series-2: #e69f00;
+  --series-3: #009e73;
+  --series-4: #cc79a7;
+  --series-5: #64748b;
+  --brand-x: #000000;
+  --brand-linkedin: #0a66c2;
+  --brand-facebook: #0866ff;
+  --brand-whatsapp: #25d366;
+  --brand-bluesky: #1185fe;
+  --brand-mastodon: #6364ff;
 }
 
 .dark {
@@ -42,6 +53,11 @@
   --unfav: #f87171;
   --flat: #9aa3b2;
   --grid: #262a33;
+  --series-2: #f0b429;
+  --series-3: #34c79a;
+  --series-4: #e19ac4;
+  --series-5: #9aa3b2;
+  --brand-x: #ffffff;
 }
 
 @theme inline {
@@ -63,6 +79,17 @@
   --color-unfav: var(--unfav);
   --color-flat: var(--flat);
   --color-grid: var(--grid);
+  --color-series-1: var(--accent);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-brand-x: var(--brand-x);
+  --color-brand-linkedin: var(--brand-linkedin);
+  --color-brand-facebook: var(--brand-facebook);
+  --color-brand-whatsapp: var(--brand-whatsapp);
+  --color-brand-bluesky: var(--brand-bluesky);
+  --color-brand-mastodon: var(--brand-mastodon);
   /* Merid: shadcn/ReUI token names mapped onto the Graphite tokens, so copied components need no colour of their own. */
   --color-muted-foreground: var(--foreground-3);
   --color-input: var(--border-strong);
@@ -126,4 +153,36 @@
 
 @utility grid-cols-method {
   grid-template-columns: 14rem minmax(0, 1fr);
+}
+
+@utility grid-cols-rank {
+  grid-template-columns: minmax(0, 1fr) 22.5rem;
+}
+
+@utility grid-cols-theme {
+  grid-template-columns: minmax(0, 1fr) 22.5rem;
+}
+
+@utility grid-cols-theme-chart {
+  grid-template-columns: 28.75rem minmax(0, 1fr);
+}
+
+@utility grid-cols-country {
+  grid-template-columns: minmax(0, 1fr) 22.5rem;
+}
+
+@utility grid-cols-gbar {
+  grid-template-columns: 5.75rem minmax(0, 1fr) 4rem;
+}
+
+@utility grid-cols-irow {
+  grid-template-columns: minmax(0, 1fr) 7rem 4.5rem 5.5rem 5.5rem 5.5rem;
+}
+
+@utility grid-cols-news {
+  grid-template-columns: 12.5rem minmax(0, 1fr) minmax(0, 1.35fr);
+}
+
+@utility grid-cols-aside {
+  grid-template-columns: minmax(0, 1fr) 22.5rem;
 }

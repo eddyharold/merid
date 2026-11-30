@@ -36,7 +36,7 @@ export function GainsCard({
 
   return (
     <article className="rounded-lg border border-border bg-surface p-5">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex h-7 items-center justify-between gap-3">
         <h2 className="text-base font-semibold">{title}</h2>
 
         <div className="inline-flex gap-0.5" role="group" aria-label={periodLabel}>
@@ -61,7 +61,10 @@ export function GainsCard({
 
       <ul className="mt-2">
         {rows.map((gain) => (
-          <li key={gain.key} className="flex h-10 items-center gap-2.5">
+          <li
+            key={gain.key}
+            className="flex h-11 items-center gap-2.5 border-t border-border first:border-t-0"
+          >
             <Flag iso2={gain.iso2} />
             <span className="min-w-0 flex-1 truncate text-caption font-semibold">{gain.name}</span>
             <Trend change={gain.change} labels={trendLabels} />

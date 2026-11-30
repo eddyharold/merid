@@ -63,6 +63,9 @@ type Props = {
     empty: string;
     tableLabel: string;
     viewRanking: string;
+    viewTheme: string;
+    sortNote: string;
+    themesTexts: Readonly<Record<string, string>>;
     coverageNote: string;
     columns: Record<
       "indicator" | "year" | "countries" | "world" | "tenYears" | "curve" | "leader",
@@ -186,18 +189,24 @@ export function IndicatorsExplorer({
         if (!indicator) return null;
 
         return (
-          <span className="block min-w-0 space-y-1">
-            <span className="block truncate font-medium">{indicator.name}</span>
-            <span className="block truncate text-xs text-foreground-3">
-              <span className="font-mono text-foreground-2">{indicator.code}</span>
-              {indicator.unitLabel && (
-                <>
-                  <Separator />
-                  {indicator.unitLabel}
-                </>
-              )}
-              <Separator />
-              {directionTexts[indicator.direction]}
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-muted text-foreground-2">
+              <ThemeIcon themeId={indicator.themeId} />
+            </span>
+
+            <span className="block min-w-0">
+              <span className="block truncate font-semibold">{indicator.name}</span>
+              <span className="block truncate text-xs text-foreground-3">
+                <span className="font-mono text-foreground-2">{indicator.code}</span>
+                {indicator.unitLabel && (
+                  <>
+                    <Separator />
+                    {indicator.unitLabel}
+                  </>
+                )}
+                <Separator />
+                {directionTexts[indicator.direction]}
+              </span>
             </span>
           </span>
         );
@@ -292,16 +301,32 @@ export function IndicatorsExplorer({
       id: "link",
       size: 170,
       meta: END,
-      cell: ({ row }) =>
-        row.original.indicator && (
-          <Link
-            href={row.original.indicator.href}
-            className="inline-flex items-center gap-1 whitespace-nowrap text-caption font-semibold text-accent"
-          >
-            {labels.viewRanking}
-            <ChevronRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        ),
+      cell: ({ row }) => {
+        const { group } = row.original;
+
+        if (group) {
+          return (
+            <Link
+              href={`/themes/${group.themeId}`}
+              className="inline-flex items-center gap-1 whitespace-nowrap text-caption font-semibold text-accent"
+            >
+              {labels.viewTheme}
+            </Link>
+          );
+        }
+
+        return (
+          row.original.indicator && (
+            <Link
+              href={row.original.indicator.href}
+              className="inline-flex items-center gap-1 whitespace-nowrap text-caption font-semibold text-accent"
+            >
+              {labels.viewRanking}
+              <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+            </Link>
+          )
+        );
+      },
     },
   ];
 
@@ -420,6 +445,16 @@ export function IndicatorsExplorer({
       <div className="mb-2 flex min-h-6 flex-wrap items-center justify-between gap-2 whitespace-nowrap">
         <span className="flex items-center text-caption">
           <b>{labels.resultsText[String(visibleRows.length)]}</b>
+
+          {sort === "theme" && (
+            <>
+              <Separator />
+              <span className="text-foreground-2">{labels.themesTexts[String(groups.length)]}</span>
+
+              <Separator />
+              <span className="text-foreground-3">{labels.sortNote}</span>
+            </>
+          )}
         </span>
 
         <span className="text-xs font-medium text-foreground-3">{labels.coverageNote}</span>

@@ -20,13 +20,16 @@ export function WatchButton({ code, addLabel, removeLabel, className }: Props) {
   return (
     <Button
       variant="outline"
-      size="icon"
+      size="icon-sm"
       aria-pressed={isWatched}
       aria-label={isWatched ? removeLabel : addLabel}
       onClick={() => toggle(code)}
       className={className}
     >
-      <Star className={cn("size-4", isWatched && "fill-current text-accent")} aria-hidden="true" />
+      <Star
+        className={cn("size-3.5", isWatched && "fill-current text-accent")}
+        aria-hidden="true"
+      />
     </Button>
   );
 }

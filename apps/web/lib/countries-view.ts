@@ -41,3 +41,17 @@ export function sortByRank(
     (left, right) => rankOf(left) - rankOf(right) || left.name.localeCompare(right.name, locale),
   );
 }
+
+const INCOME_ORDER = [/^low\b/i, /^lower/i, /^upper/i, /^high/i];
+
+export function incomeOrder(name: string): number {
+  const index = INCOME_ORDER.findIndex((pattern) => pattern.test(name));
+
+  return index === -1 ? INCOME_ORDER.length : index;
+}
+
+export function sortIncomeNames(names: ReadonlyArray<string>, locale: string): string[] {
+  return [...new Set(names.filter(Boolean))].toSorted(
+    (left, right) => incomeOrder(left) - incomeOrder(right) || left.localeCompare(right, locale),
+  );
+}

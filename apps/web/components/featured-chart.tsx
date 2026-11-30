@@ -8,9 +8,10 @@ type Props = {
   charts: ReadonlyArray<ChartView>;
   periodLabel: string;
   periodNames: Readonly<Record<ChartPeriod, string>>;
+  source?: string;
 };
 
-export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
+export function FeaturedChart({ charts, periodLabel, periodNames, source }: Props) {
   const [selected, setSelected] = useState<ChartPeriod | undefined>(charts.at(-1)?.period);
   const chart = charts.find((candidate) => candidate.period === selected) ?? charts[0];
   if (!chart) return null;
@@ -70,12 +71,14 @@ export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
           strokeWidth={2}
         />
 
-        {geometry.years.map((year) => (
+        {geometry.years.map((year, index) => (
           <text
             key={year.label}
             x={year.x}
             y={geometry.height - 6}
-            textAnchor="middle"
+            textAnchor={
+              index === 0 ? "start" : index === geometry.years.length - 1 ? "end" : "middle"
+            }
             className="fill-foreground-3 font-mono text-micro"
           >
             {year.label}
@@ -83,8 +86,10 @@ export function FeaturedChart({ charts, periodLabel, periodNames }: Props) {
         ))}
       </svg>
 
-      <div className="mt-2 flex justify-end" role="group" aria-label={periodLabel}>
-        <div className="inline-flex gap-0.5">
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <p className="text-xs font-medium text-foreground-3">{source}</p>
+
+        <div className="inline-flex gap-0.5" role="group" aria-label={periodLabel}>
           {charts.map((candidate) => (
             <button
               key={candidate.period}

@@ -75,6 +75,14 @@ export async function IndicatorsSection({ overview, locale, themeId }: Props) {
         empty: t("indicatorsPage.empty"),
         tableLabel: t("indicatorsPage.tableLabel"),
         viewRanking: t("indicatorsPage.viewRanking"),
+        viewTheme: t("indicatorsPage.viewTheme"),
+        sortNote: t("indicatorsPage.sortNote"),
+        themesTexts: Object.fromEntries(
+          Array.from({ length: THEME_IDS.length + 1 }, (_, count) => [
+            String(count),
+            t("indicatorsPage.themesCount", { count }),
+          ]),
+        ),
         coverageNote: t("indicatorsPage.coverageNote"),
         columns: {
           indicator: t("indicatorsPage.columns.indicator"),

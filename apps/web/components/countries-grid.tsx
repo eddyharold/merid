@@ -37,7 +37,7 @@ export function CountriesGrid({ rows, scope, showRegion, labels }: Props) {
   const tableColumns: ColumnDef<DataGridFeatures, CountryRowView>[] = [
     {
       id: "rank",
-      size: 80,
+      size: 30,
       header: labels.columns.rank,
       meta: { headerClassName: HEAD },
       cell: ({ row }) => {
@@ -88,7 +88,7 @@ export function CountriesGrid({ rows, scope, showRegion, labels }: Props) {
     },
     {
       id: "list",
-      size: 70,
+      size: 150,
       header: labels.columns.list,
       meta: END,
       cell: ({ row }) => (
@@ -106,7 +106,6 @@ export function CountriesGrid({ rows, scope, showRegion, labels }: Props) {
     columns: tableColumns,
     data: [...rows],
     getRowId: (row) => row.key,
-    // Merid: every row passed in is meant to be shown, so the grid must not paginate.
     state: { pagination: { pageIndex: 0, pageSize: Math.max(rows.length, 1) } },
   });
 

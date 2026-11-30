@@ -2,7 +2,7 @@
 
 import { useTable } from "@tanstack/react-table";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Download } from "lucide-react";
+import { ChevronDown, Download } from "lucide-react";
 import { useState } from "react";
 
 import { Flag } from "@/components/flag";
@@ -57,7 +57,8 @@ type Props = {
 
 const VIEWS: ReadonlyArray<View> = ["ranking", "progress", "newData"];
 const ALL = "all";
-const HEAD = "text-sm font-semibold text-foreground-3";
+const HEAD = "text-xs font-semibold text-foreground-3";
+const SELECT_CLASS = "data-[size=default]:h-10 border-border-strong bg-surface px-3 font-semibold";
 const END = { headerClassName: `${HEAD} justify-end text-end`, cellClassName: "text-end" };
 
 function applyView(rows: ReadonlyArray<RankingRowView>, view: View): RankingRowView[] {
@@ -193,7 +194,7 @@ export function RankingTable({ rows, regions, incomes, trendLabels, initialRows,
 
   return (
     <>
-      <div className="mt-6 mb-3 flex flex-wrap items-center gap-3">
+      <div className="mt-6 mb-3 flex flex-wrap items-center gap-2">
         <Tabs
           value={view}
           onValueChange={(value) => {
@@ -201,9 +202,16 @@ export function RankingTable({ rows, regions, incomes, trendLabels, initialRows,
             reset();
           }}
         >
-          <TabsList aria-label={labels.viewLabel}>
+          <TabsList
+            aria-label={labels.viewLabel}
+            className="border border-border bg-transparent p-0.75 data-[size=default]:h-10"
+          >
             {VIEWS.map((candidate) => (
-              <TabsTrigger key={candidate} value={candidate}>
+              <TabsTrigger
+                key={candidate}
+                value={candidate}
+                className="px-3 text-caption font-semibold data-[state=active]:bg-muted data-[state=active]:shadow-none"
+              >
                 {labels.views[candidate]}
               </TabsTrigger>
             ))}
@@ -217,7 +225,7 @@ export function RankingTable({ rows, regions, incomes, trendLabels, initialRows,
             reset();
           }}
         >
-          <SelectTrigger aria-label={labels.regionLabel}>
+          <SelectTrigger aria-label={labels.regionLabel} className={SELECT_CLASS}>
             <SelectValue />
           </SelectTrigger>
 
@@ -239,7 +247,7 @@ export function RankingTable({ rows, regions, incomes, trendLabels, initialRows,
             reset();
           }}
         >
-          <SelectTrigger aria-label={labels.incomeLabel}>
+          <SelectTrigger aria-label={labels.incomeLabel} className={SELECT_CLASS}>
             <SelectValue />
           </SelectTrigger>
 
@@ -256,7 +264,7 @@ export function RankingTable({ rows, regions, incomes, trendLabels, initialRows,
 
         <span className="flex-1" />
 
-        <Button variant="outline" onClick={downloadCsv}>
+        <Button variant="outline" onClick={downloadCsv} className="h-10 px-3.5 font-semibold">
           <Download aria-hidden="true" />
           {labels.csv}
         </Button>
@@ -266,21 +274,29 @@ export function RankingTable({ rows, regions, incomes, trendLabels, initialRows,
         table={table}
         recordCount={visible.length}
         emptyMessage={labels.empty}
-        tableLayout={{ headerBackground: true }}
-        tableClassNames={{ headerRow: "bg-subtle" }}
+        tableLayout={{ headerBackground: true, rowBorder: true }}
+        tableClassNames={{ headerRow: "h-10 bg-subtle", bodyRow: "h-13 hover:bg-subtle" }}
       >
-        <DataGridContainer className="rounded-lg border border-border bg-surface">
+        <DataGridContainer className="overflow-hidden rounded-lg border border-border bg-surface">
           <DataGridTable />
+
+          {filtered.length > initialRows && (
+            <div className="flex h-13 items-center justify-center border-t border-border text-caption">
+              <button
+                type="button"
+                onClick={() => setExpanded(!expanded)}
+                className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-accent"
+              >
+                {expanded ? labels.showLess : (labels.showAll[String(filtered.length)] ?? "")}
+                <ChevronDown
+                  className={`size-4 ${expanded ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          )}
         </DataGridContainer>
       </DataGrid>
-
-      {filtered.length > initialRows && (
-        <div className="mt-3 flex justify-center">
-          <Button variant="outline" onClick={() => setExpanded(!expanded)} className="px-4">
-            {expanded ? labels.showLess : (labels.showAll[String(filtered.length)] ?? "")}
-          </Button>
-        </div>
-      )}
     </>
   );
 }

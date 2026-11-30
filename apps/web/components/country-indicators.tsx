@@ -1,90 +1,71 @@
 "use client";
 
-import { useTable } from "@tanstack/react-table";
-import type { ColumnDef } from "@tanstack/react-table";
-import { ChevronDown } from "lucide-react";
+import { Info } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Rank } from "@/components/rank";
-import {
-  DataGrid,
-  DataGridContainer,
-  dataGridFeatures,
-} from "@/components/reui/data-grid/data-grid";
-import type { DataGridFeatures } from "@/components/reui/data-grid/data-grid";
-import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
 import { Separator } from "@/components/separator";
-import { ThemeIcon } from "@/components/theme-icon";
 import { Trend } from "@/components/trend";
 import type { TrendLabels } from "@/components/trend";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
 import type { IndicatorRowView } from "@/lib/country-view";
 import type { FormattedChange } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { ThemeId } from "@merid/domain";
 
 type Sort = "theme" | "rank";
 
-type GridRow = {
+type Group = {
   id: string;
-  indicator?: IndicatorRowView;
-  group?: { themeId: ThemeId; name: string; score: string };
-  subRows?: GridRow[];
+  title: string;
+  rows: ReadonlyArray<IndicatorRowView>;
+  scored: boolean;
 };
 
 type Props = {
   rows: ReadonlyArray<IndicatorRowView>;
   themeIds: ReadonlyArray<ThemeId>;
   themeNames: Readonly<Record<ThemeId, string>>;
-  scoreTexts: Readonly<Record<string, string>>;
   trendLabels: TrendLabels;
-  labels: {
-    title: string;
-    sortLabel: string;
-    sorts: Record<Sort, string>;
-    empty: string;
-    staleNote: string;
-    columns: Record<"indicator" | "value" | "rank" | "oneYear" | "fiveYears" | "tenYears", string>;
-  };
 };
 
 const SORTS: ReadonlyArray<Sort> = ["theme", "rank"];
-const HEAD = "text-sm font-semibold text-foreground-3";
-const END = { headerClassName: `${HEAD} justify-end text-end`, cellClassName: "text-end" };
+const THIRDS = [1 / 3, 2 / 3, 1] as const;
+const THIRD_KEYS = ["first", "second", "last"] as const;
+const rowGrid = "grid grid-cols-irow items-center gap-x-5";
 
-export function CountryIndicators({
-  rows,
-  themeIds,
-  themeNames,
-  scoreTexts,
-  trendLabels,
-  labels,
-}: Props) {
+export function CountryIndicators({ rows, themeIds, themeNames, trendLabels }: Props) {
+  const t = useTranslations("country.list");
   const [sort, setSort] = useState<Sort>("theme");
 
-  const gridRows: GridRow[] =
+  const ranked = rows.toSorted((left, right) => left.rankRatio - right.rankRatio);
+  const groups: Group[] =
     sort === "theme"
-      ? themeIds.flatMap((id) => {
-          const members = rows.filter((row) => row.themeId === id);
-          if (members.length === 0) return [];
-          const scored = members.filter((row) => row.isBetter !== undefined);
-          const better = scored.filter((row) => row.isBetter).length;
-
-          return [
-            {
-              id,
-              group: {
-                themeId: id,
-                name: themeNames[id],
-                score: scoreTexts[`${better}:${scored.length}`] ?? "",
-              },
-              subRows: members.map((row) => ({ id: row.id, indicator: row })),
-            },
-          ];
-        })
-      : rows
-          .toSorted((left, right) => left.rankRatio - right.rankRatio)
-          .map((row) => ({ id: row.id, indicator: row }));
+      ? themeIds.map((id) => ({
+          id,
+          title: themeNames[id],
+          rows: rows.filter((row) => row.themeId === id),
+          scored: true,
+        }))
+      : [
+          ...THIRD_KEYS.map((key, index) => ({
+            id: key,
+            title: t(`thirds.${key}`),
+            rows: ranked.filter(
+              (row) =>
+                row.rankRatio <= (THIRDS[index] ?? 1) &&
+                row.rankRatio > (THIRDS[index - 1] ?? Number.NEGATIVE_INFINITY),
+            ),
+            scored: false,
+          })),
+          {
+            id: "unranked",
+            title: t("thirds.unranked"),
+            rows: ranked.filter((row) => !Number.isFinite(row.rankRatio)),
+            scored: false,
+          },
+        ];
 
   const trend = (change: FormattedChange | undefined) =>
     change ? (
@@ -93,149 +74,150 @@ export function CountryIndicators({
       <span className="text-foreground-3">N/A</span>
     );
 
-  const tableColumns: ColumnDef<DataGridFeatures, GridRow>[] = [
-    {
-      id: "indicator",
-      header: labels.columns.indicator,
-      meta: { headerClassName: HEAD },
-      cell: ({ row }) => {
-        const { group, indicator } = row.original;
-
-        if (group) {
-          return (
-            <button
-              type="button"
-              data-group=""
-              aria-expanded={row.getIsExpanded()}
-              className="flex cursor-pointer items-center gap-2.5 whitespace-nowrap"
-            >
-              <ChevronDown
-                className="size-4 text-foreground-3 transition-transform in-aria-[expanded=false]:-rotate-90 rtl:in-aria-[expanded=false]:rotate-90"
-                aria-hidden="true"
-              />
-
-              <span className="text-foreground-2">
-                <ThemeIcon themeId={group.themeId} />
-              </span>
-
-              <span className="font-semibold">{group.name}</span>
-              {group.score && <span className="text-sm text-foreground-3">{group.score}</span>}
-            </button>
-          );
-        }
-
-        if (!indicator) return null;
-
-        return (
-          <Link href={indicator.href} className="block min-w-0 hover:underline space-y-1">
-            <span className="block truncate font-medium">{indicator.name}</span>
-            <span className="block truncate text-xs text-foreground-3">
-              {indicator.yearText}
-              {indicator.isStale && (
-                <>
-                  <Separator />
-                  {labels.staleNote}
-                </>
-              )}
-            </span>
-          </Link>
-        );
-      },
-    },
-    {
-      id: "value",
-      size: 80,
-      header: labels.columns.value,
-      meta: END,
-      cell: ({ row }) => {
-        const value = row.original.indicator?.value;
-        if (!value) return null;
-
-        return (
-          <>
-            <span className="font-mono font-semibold tabular-nums">{value.text}</span>
-            {value.unit && <span className="ms-1 text-xs text-foreground-3">{value.unit}</span>}
-          </>
-        );
-      },
-    },
-    {
-      id: "rank",
-      size: 40,
-      header: labels.columns.rank,
-      meta: END,
-      cell: ({ row }) => {
-        const rank = row.original.indicator?.rank;
-
-        return rank === undefined ? null : <Rank value={rank} className="text-foreground-2" />;
-      },
-    },
-    {
-      id: "oneYear",
-      size: 50,
-      header: labels.columns.oneYear,
-      meta: END,
-      cell: ({ row }) => row.original.indicator && trend(row.original.indicator.change1y),
-    },
-    {
-      id: "fiveYears",
-      size: 50,
-      header: labels.columns.fiveYears,
-      meta: END,
-      cell: ({ row }) => row.original.indicator && trend(row.original.indicator.change5y),
-    },
-    {
-      id: "tenYears",
-      size: 50,
-      header: labels.columns.tenYears,
-      meta: END,
-      cell: ({ row }) => row.original.indicator && trend(row.original.indicator.change10y),
-    },
-  ];
-
-  const table = useTable({
-    features: dataGridFeatures,
-    columns: tableColumns,
-    data: gridRows,
-    getRowId: (row) => row.id,
-    getSubRows: (row) => row.subRows,
-    initialState: { expanded: true },
-    state: { pagination: { pageIndex: 0, pageSize: Math.max(rows.length * 2, 1) } },
-  });
-
   return (
-    <>
-      <div className="mt-8 mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold leading-7 tracking-tight">{labels.title}</h2>
+    <article className="rounded-lg border border-border bg-surface px-5 pb-3">
+      <div className="flex h-16 items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold leading-7 tracking-tight">{t("title")}</h2>
 
-        <Tabs value={sort} onValueChange={(value) => setSort(value as Sort)}>
-          <TabsList aria-label={labels.sortLabel}>
-            {SORTS.map((candidate) => (
-              <TabsTrigger key={candidate} value={candidate} className="font-semibold">
-                {labels.sorts[candidate]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <div className="inline-flex gap-0.5" role="group" aria-label={t("sortLabel")}>
+          {SORTS.map((candidate) => (
+            <button
+              key={candidate}
+              type="button"
+              aria-pressed={candidate === sort}
+              onClick={() => setSort(candidate)}
+              className="flex h-7 cursor-pointer items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold text-foreground-3 hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
+            >
+              {t(`sorts.${candidate}`)}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <DataGrid
-        table={table}
-        recordCount={rows.length}
-        emptyMessage={labels.empty}
-        onRowClick={(row) => {
-          if (row.group) table.getRow(row.id).toggleExpanded();
-        }}
-        tableLayout={{ headerBackground: true }}
-        tableClassNames={{
-          headerRow: "bg-subtle",
-          bodyRow: "has-[[data-group]]:bg-subtle not-has-[[data-group]]:cursor-default",
-        }}
-      >
-        <DataGridContainer className="rounded-lg border border-border bg-surface">
-          <DataGridTable />
-        </DataGridContainer>
-      </DataGrid>
-    </>
+      {sort === "theme" && (
+        <div className="flex h-10 items-center gap-1.5 whitespace-nowrap border-t border-border text-xs text-foreground-3">
+          <Info className="size-3.5" aria-hidden="true" />
+          {t("scoreNote")}
+        </div>
+      )}
+
+      {rows.length === 0 && <p className="py-6 text-caption text-foreground-3">{t("empty")}</p>}
+
+      {groups
+        .filter((group) => group.rows.length > 0)
+        .map((group) => {
+          const scored = group.rows.filter((row) => row.isBetter !== undefined);
+          const better = scored.filter((row) => row.isBetter).length;
+          const aheads = group.rows.flatMap((row) => row.ahead ?? []);
+          const average = aheads.length
+            ? aheads.reduce((sum, value) => sum + value, 0) / aheads.length
+            : undefined;
+
+          return (
+            <div key={group.id}>
+              <div
+                className={cn(
+                  rowGrid,
+                  "h-10 border-t border-border text-xs font-semibold text-foreground-3",
+                )}
+              >
+                <span>{group.title}</span>
+                <span className="text-end">{t("columns.value")}</span>
+                <span className="text-end">{t("columns.rank")}</span>
+                <span className="text-end">{t("columns.oneYear")}</span>
+                <span className="text-end">{t("columns.fiveYears")}</span>
+                <span className="text-end">{t("columns.tenYears")}</span>
+              </div>
+
+              {group.scored && scored.length > 0 && average !== undefined && (
+                <div className="flex h-13 items-center gap-3 whitespace-nowrap border-t border-border bg-subtle px-4 text-caption">
+                  <span className="inline-flex gap-1" aria-hidden="true">
+                    {scored.map((row, index) => (
+                      <i
+                        key={row.id}
+                        className={cn(
+                          "size-2.5 rounded-full border",
+                          index < better
+                            ? "border-accent bg-accent"
+                            : "border-border-strong bg-muted",
+                        )}
+                      />
+                    ))}
+                  </span>
+
+                  <span>
+                    {t.rich("score", {
+                      better,
+                      scored: scored.length,
+                      n: (parts) => <b className="font-mono font-semibold">{parts}</b>,
+                    })}
+                  </span>
+
+                  <Separator />
+
+                  <span
+                    className="h-1.5 w-18 overflow-hidden rounded-full bg-muted"
+                    aria-hidden="true"
+                  >
+                    <span
+                      className="block h-full rounded-full bg-accent"
+                      style={{ width: `${average}%` }}
+                    />
+                  </span>
+
+                  <span>
+                    {t.rich("ahead", {
+                      percent: Math.round(average),
+                      n: (parts) => <b className="font-mono font-semibold">{parts}</b>,
+                    })}
+                  </span>
+                </div>
+              )}
+
+              {group.rows.map((row) => (
+                <div key={row.id} className={cn(rowGrid, "h-18 border-t border-border")}>
+                  <Link href={row.href} className="block min-w-0 hover:underline">
+                    <span className="block truncate font-semibold">{row.name}</span>
+
+                    <span className="mt-1 block truncate text-xs font-medium text-foreground-3">
+                      {row.yearText}
+                      {row.isStale && (
+                        <>
+                          <Separator />
+                          {t("stale")}
+                        </>
+                      )}
+                    </span>
+                  </Link>
+
+                  <span className="text-end">
+                    <span className="font-mono font-semibold tabular-nums">{row.value.text}</span>
+                    {row.value.unit && (
+                      <span className="ms-1 text-xs font-medium text-foreground-3">
+                        {row.value.unit}
+                      </span>
+                    )}
+                  </span>
+
+                  <span className="text-end">
+                    {row.rank !== undefined && (
+                      <Rank
+                        value={row.rank}
+                        className={
+                          sort === "rank" ? "font-bold text-foreground" : "text-foreground-2"
+                        }
+                      />
+                    )}
+                  </span>
+
+                  <span className="justify-self-end">{trend(row.change1y)}</span>
+                  <span className="justify-self-end">{trend(row.change5y)}</span>
+                  <span className="justify-self-end">{trend(row.change10y)}</span>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+    </article>
   );
 }

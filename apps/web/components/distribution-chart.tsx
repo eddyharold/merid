@@ -26,7 +26,7 @@ export function DistributionChart({ distribution, alt, worldLabel }: Props) {
             width={BAR_WIDTH}
             height={bin.height}
             rx={3}
-            className="fill-border-strong"
+            className="fill-muted"
           />
         ))}
 
@@ -45,23 +45,26 @@ export function DistributionChart({ distribution, alt, worldLabel }: Props) {
 
       {world && (
         <span
-          className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs text-foreground-2"
-          style={{ left: `${(world.x / width) * 100}%` }}
+          className="absolute top-0 flex h-5 -translate-x-full items-center gap-1 whitespace-nowrap rounded-md border border-border-strong bg-surface px-2 text-micro font-semibold text-foreground-2"
+          style={{ left: `calc(${(world.x / width) * 100}% - 4px)` }}
         >
-          {worldLabel} <b className="font-mono">{world.value}</b>
+          {worldLabel} <b className="font-mono text-foreground">{world.value}</b>
         </span>
       )}
 
       {peak && (
         <span
-          className="absolute -translate-x-1/2 font-mono text-xs text-foreground-3"
+          className="absolute -translate-x-1/2 font-mono text-micro font-semibold text-foreground-2"
           style={{ left: `${(peak.x / width) * 100}%`, top: `${peak.y - 18}px` }}
         >
           {peak.count}
         </span>
       )}
 
-      <div className="absolute inset-x-0 top-43.5 h-4 text-xs text-foreground-3" aria-hidden="true">
+      <div
+        className="absolute inset-x-0 top-43.5 h-4 text-micro text-foreground-3"
+        aria-hidden="true"
+      >
         {axis.map((tick) => (
           <span
             key={tick.percent}
