@@ -38,6 +38,11 @@ export { LARGE_REVISION_RATIO, isLargeRevision } from "./revision";
 export type { Revision } from "./revision";
 export { checkBounds } from "./bounds";
 export type { BoundsCheck } from "./bounds";
-export { SOURCE_DATABASES } from "./source-databases";
+export {
+  IMF_WEO_DATABASE_ID,
+  SOURCE_DATABASES,
+  WDI_DATABASE_ID,
+  WHO_GHO_DATABASE_ID,
+} from "./source-databases";
 export type { SourceDatabase } from "./source-databases";
 export * from "./news/index";

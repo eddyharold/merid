@@ -13,12 +13,15 @@ import {
   ValidateRun,
   VerifyIndicators,
 } from "@merid/application";
-import type { Clock } from "@merid/application";
+import type { Clock, IndicatorCatalog, ObservationSource } from "@merid/application";
 import {
   DEFAULT_DETECTORS,
   GDP_PER_CAPITA_INDICATOR_ID,
+  IMF_WEO_DATABASE_ID,
   INDICATORS,
   POPULATION_INDICATOR_ID,
+  WDI_DATABASE_ID,
+  WHO_GHO_DATABASE_ID,
   toRunId,
 } from "@merid/domain";
 import type { IndicatorStat } from "@merid/domain";
@@ -35,7 +38,13 @@ import {
   DrizzleRunRepository,
   DrizzleStatsRepository,
   FileSnapshotWriter,
+  ImfIndicatorCatalog,
+  ImfObservationSource,
   MledozeBordersSource,
+  RoutingIndicatorCatalog,
+  RoutingObservationSource,
+  WhoIndicatorCatalog,
+  WhoObservationSource,
   WorldBankV2CountrySource,
   createConsoleLogger,
   createDatabase,
@@ -49,7 +58,20 @@ const SNAPSHOT_DIRECTORY =
 
 const clock: Clock = { now: () => new Date() };
 const logger = createConsoleLogger();
-const observationSource = new Data360ObservationSource();
+const observationSource = new RoutingObservationSource(
+  new Map<string, ObservationSource>([
+    [WDI_DATABASE_ID, new Data360ObservationSource()],
+    [IMF_WEO_DATABASE_ID, new ImfObservationSource({ clock })],
+    [WHO_GHO_DATABASE_ID, new WhoObservationSource()],
+  ]),
+);
+const indicatorCatalog = new RoutingIndicatorCatalog(
+  new Map<string, IndicatorCatalog>([
+    [WDI_DATABASE_ID, new Data360IndicatorCatalog()],
+    [IMF_WEO_DATABASE_ID, new ImfIndicatorCatalog()],
+    [WHO_GHO_DATABASE_ID, new WhoIndicatorCatalog()],
+  ]),
+);
 const apiReference = new ApiReferenceDataSource(
   new WorldBankV2CountrySource(),
   new MledozeBordersSource(),
@@ -63,7 +85,7 @@ function activeIndicators(indicatorId?: string) {
 }
 
 async function runCheckIndicators(): Promise<number> {
-  const verifyIndicators = new VerifyIndicators(new Data360IndicatorCatalog(), logger);
+  const verifyIndicators = new VerifyIndicators(indicatorCatalog, logger);
   const indicators = activeIndicators();
 
   const { missing } = await verifyIndicators.execute(indicators);

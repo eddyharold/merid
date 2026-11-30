@@ -1,5 +1,10 @@
 export { Data360ObservationSource } from "./data360/data360-observation-source";
 export { Data360IndicatorCatalog } from "./data360/data360-indicator-catalog";
+export { ImfObservationSource } from "./imf/imf-observation-source";
+export { ImfIndicatorCatalog } from "./imf/imf-indicator-catalog";
+export { WhoObservationSource } from "./who/who-observation-source";
+export { WhoIndicatorCatalog } from "./who/who-indicator-catalog";
+export { RoutingIndicatorCatalog, RoutingObservationSource } from "./routing-by-database";
 export { WorldBankV2CountrySource } from "./worldbank-v2/worldbank-v2-country-source";
 export { MledozeBordersSource } from "./borders/mledoze-borders-source";
 export { createConsoleLogger } from "./logging/console-logger";

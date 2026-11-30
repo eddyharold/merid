@@ -43,6 +43,7 @@ export type ProfileNews = {
 export type CountryProfile = {
   generatedAt: string;
   country: ProfileCountry;
+  regionCode: AreaCode | undefined;
   regionName: string | undefined;
   incomeName: string | undefined;
   indicators: ReadonlyArray<ProfileIndicator>;
@@ -82,6 +83,7 @@ export class GetCountryProfile {
     return {
       generatedAt: meta.generatedAt,
       country: toCountry(area),
+      regionCode: area.regionCode,
       regionName: area.regionCode ? byCode.get(area.regionCode)?.name : undefined,
       incomeName: area.incomeCode ? byCode.get(area.incomeCode)?.name : undefined,
       indicators: meta.indicators.flatMap((indicator) => {

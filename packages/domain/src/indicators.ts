@@ -1,8 +1,8 @@
 import type { Direction, Indicator, ThemeId, Unit, ValueRange } from "./indicator";
 import { TOTAL_CODE, toData360Id } from "./indicator";
 import type { IndicatorId } from "./shared/brand";
+import { IMF_WEO_DATABASE_ID, WDI_DATABASE_ID, WHO_GHO_DATABASE_ID } from "./source-databases";
 
-const DEFAULT_DATABASE_ID = "WB_WDI";
 const DEFAULT_WEIGHT = 0.5;
 const HIGH_WEIGHT = 0.8;
 const DEFAULT_MIN_COVERAGE = 100;
@@ -10,6 +10,7 @@ const ACCESS_THRESHOLDS = [50, 75, 90] as const;
 
 type IndicatorDefinition = {
   id: string;
+  databaseId?: string;
   themeId: ThemeId;
   direction: Direction;
   unit: Unit;
@@ -30,11 +31,19 @@ function resolveRange(definition: IndicatorDefinition): ValueRange | undefined {
   return PERCENT_RANGE;
 }
 
+// Merid: `data360Id` holds the code the owning database knows the series by (the IMF DataMapper
+// code for IMF_WEO), so the column name is historical.
+function resolveSourceCode(databaseId: string, id: string): string {
+  return databaseId === WDI_DATABASE_ID ? toData360Id(databaseId, id) : id;
+}
+
 function defineIndicator(definition: IndicatorDefinition): Indicator {
+  const databaseId = definition.databaseId ?? WDI_DATABASE_ID;
+
   return {
     id: definition.id as IndicatorId,
-    data360Id: toData360Id(DEFAULT_DATABASE_ID, definition.id),
-    databaseId: DEFAULT_DATABASE_ID,
+    data360Id: resolveSourceCode(databaseId, definition.id),
+    databaseId,
     themeId: definition.themeId,
     direction: definition.direction,
     unit: definition.unit,
@@ -211,5 +220,53 @@ export const INDICATORS: ReadonlyArray<Indicator> = [
     unit: "percent",
     thresholds: ACCESS_THRESHOLDS,
     sexCode: "F",
+  }),
+  // IMF series are neutral on purpose: no unambiguous favourable direction, and neutral
+  // indicators stay out of the global rank (ADR-0013 keeps its 17 indicators).
+  defineIndicator({
+    id: "GGXWDG_NGDP",
+    databaseId: IMF_WEO_DATABASE_ID,
+    themeId: "money",
+    direction: "neutral",
+    unit: "percent",
+    hasUnboundedPercent: true,
+  }),
+  defineIndicator({
+    id: "GGXCNL_NGDP",
+    databaseId: IMF_WEO_DATABASE_ID,
+    themeId: "money",
+    direction: "neutral",
+    unit: "percent",
+    hasUnboundedPercent: true,
+  }),
+  defineIndicator({
+    id: "BCA_NGDPD",
+    databaseId: IMF_WEO_DATABASE_ID,
+    themeId: "money",
+    direction: "neutral",
+    unit: "percent",
+    hasUnboundedPercent: true,
+  }),
+  defineIndicator({
+    id: "UHC_INDEX_REPORTED",
+    databaseId: WHO_GHO_DATABASE_ID,
+    themeId: "health",
+    direction: "higher_better",
+    unit: "index",
+  }),
+  defineIndicator({
+    id: "WHS4_100",
+    databaseId: WHO_GHO_DATABASE_ID,
+    themeId: "health",
+    direction: "higher_better",
+    unit: "percent",
+  }),
+  defineIndicator({
+    id: "NCD_BMI_30A",
+    databaseId: WHO_GHO_DATABASE_ID,
+    themeId: "health",
+    direction: "lower_better",
+    unit: "percent",
+    ageCode: "AGEGROUP_YEARS18-PLUS",
   }),
 ];

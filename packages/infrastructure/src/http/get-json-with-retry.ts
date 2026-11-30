@@ -25,12 +25,13 @@ export async function getJsonWithRetry(
   http: HttpClient,
   url: URL,
   options: RetryOptions = DEFAULT_RETRY_OPTIONS,
+  headers: Record<string, string> = {},
 ): Promise<unknown> {
   let lastError: unknown;
 
   for (let attempt = 0; attempt < options.maxAttempts; attempt++) {
     try {
-      const response = await http(url, { signal: AbortSignal.timeout(options.timeoutMs) });
+      const response = await http(url, { headers, signal: AbortSignal.timeout(options.timeoutMs) });
       if (response.ok) return await response.json();
 
       const isRetryable =
