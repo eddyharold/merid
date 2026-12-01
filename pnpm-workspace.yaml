@@ -4,5 +4,7 @@ packages:
 allowBuilds:
   esbuild: true
   lefthook: true
+  "@parcel/watcher": false
+  "@swc/core": false
 minimumReleaseAgeExclude:
   - lucide-react@1.84.0
