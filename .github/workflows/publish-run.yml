@@ -1,0 +1,26 @@
+name: Publish run
+
+on:
+  push:
+    branches: [main]
+    paths: [apps/web/public/data/meta.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run pipeline publish --run "$(jq -r .runId apps/web/public/data/meta.json)"
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
