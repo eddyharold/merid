@@ -14,7 +14,7 @@
     { "type": "feat", "section": "Features" },
     { "type": "fix", "section": "Bug fixes" },
     { "type": "perf", "section": "Performance" },
-    { "type": "data", "section": "Data" },
+    { "type": "data", "section": "Data", "hidden": true },
     { "type": "refactor", "section": "Refactoring" },
     { "type": "docs", "section": "Documentation" },
     { "type": "test", "section": "Tests", "hidden": true },
