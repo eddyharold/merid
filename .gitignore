@@ -25,4 +25,4 @@ Thumbs.db
 /apps/web/.fixture/
 
 # Generated JSON snapshot (pipeline export)
-/apps/web/public/data/
+# /apps/web/public/data/
