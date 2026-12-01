@@ -2,3 +2,5 @@ pnpm-lock.yaml
 node_modules
 .turbo
 packages/infrastructure/drizzle
+
+apps/web/public/data
