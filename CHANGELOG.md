@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/eddyharold/merid/compare/v1.0.0...v1.0.1) (2026-12-01)
+
+
+### Data
+
+* **web:** add the initial JSON snapshot and exclude it from Prettier ([c9fae43](https://github.com/eddyharold/merid/commit/c9fae43177962acfbe32534364f49fa7f0d975f5))
+
 ## 1.0.0 (2026-12-01)
 
 
